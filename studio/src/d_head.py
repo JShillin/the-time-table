@@ -35,7 +35,7 @@ def sculpt_head(face,h):
         ck=f['cheek'][(s+1)//2]
         if ck: C.ell((s*.046,-.066,-.036+.004*ck),(.017,.014,.013),.020)      # the cheek the smile pushes up
     C.ell((0,-.0815,-.115),(.0265,.0200,.0180),.014)                              # chin
-    C.ell((0,-.079,-.062),(.036,.020,.024),.022)                              # muzzle
+    C.ell((0,-.079,-.062),(.036,.020,.024),.022); C.ell((0,-.0710,-.0935),(.018,.0180,.014),.012)                              # muzzle
     C.chain([(0,-.086,.040),(0,-.095,.010),(0,-.1125,-.029)],[.0100,.0098,.0112],.010); C.ell((0,-.1085,-.0335),(.0175,.0135,.0088),.008)   # nose, clean as a hood ornament
     base=C.d.copy()
     q=cr(f['m'],70); up=q[:,[0,1]]; lo=q[:,[0,2]]; t=np.linspace(0,1,70); env=np.sin(pi*np.clip(t*.94+.03,0,1))**.55
@@ -103,7 +103,7 @@ def brow_pts(side,lift):
     xs=np.array([.0125,.026,.042,.058,.0715]); z=np.array([.0675,.0735,.0760,.0720,.0625])+np.interp(np.arange(5),[0,2,4],lift)*.001
     p=cr([(side*x,0,q) for x,q in zip(xs,z)],40); a=np.abs(p[:,0]); th=np.arcsin(np.clip((a/.0905)**(2.45/2),0,1)); p[:,1]=-(.1065)*np.cos(th)**(2/2.45)-.001; return p
 def build_head(H,face='smirk',h=.0014,visor_strength=0,visor_image=None):
-    f=FACES[face]; v,fc,n,dark,ml,tz=cached(('head8',f,h),lambda:sculpt_head(face,h))
+    f=FACES[face]; v,fc,n,dark,ml,tz=cached(('head10',f,h),lambda:sculpt_head(face,h))
     solid('skull',(v,fc,n),[M['face'],M['mouth']],H,dark)
     solid('tache',cached(('tache5',f,h),lambda:sculpt_tache(ml,h*.45)),[M['ink']],H)
     solid('hair',cached(('hair7',h),lambda:sculpt_hair(h)),[M['hair']],H)

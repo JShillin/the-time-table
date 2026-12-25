@@ -19,7 +19,7 @@ def studio_dome(centre=(0,0,1.55),r=2.1,strength=1.0):
     def strip(a,wd,c,lo=-.35,hi=.75): 
         d=np.minimum(np.abs(az-a),2*pi-np.abs(az-a)); m=(1/(1+np.exp((d-wd)/.025)))*(1/(1+np.exp((lo-s)/.03)))*(1/(1+np.exp((s-hi)/.05))); img[:]=img*(1-m[...,None])+m[...,None]*np.array(c)
     strip(-2.05,.20,(2.6,.62,.16)); strip(2.10,.17,(1.5,1.75,1.65)); strip(-1.42,.09,(.02,.008,.02)); strip(1.52,.12,(.02,.008,.02))
-    alpha=.62+.38*np.clip((s+.50)/.14,0,1); alpha*=np.where(np.abs(az)>2.6,.85,1)
+    alpha=.88+.12*np.clip((s+.50)/.14,0,1); alpha*=np.where(np.abs(az)>2.6,.85,1)
     px=np.concatenate([img*strength,alpha[...,None]],-1).astype(np.float32); im=bpy.data.images.new('studio',w,h,alpha=True,float_buffer=True); im.pixels.foreach_set(px.ravel()); im.pack()
     m=bpy.data.materials.new('studio'); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); N=t.nodes.new; L=t.links.new; tx=N('ShaderNodeTexImage'); tx.image=im; tx.image.colorspace_settings.name='Linear Rec.709'; tx.extension='EXTEND'; e=N('ShaderNodeEmission'); tr=N('ShaderNodeBsdfTransparent'); mx=N('ShaderNodeMixShader'); o=N('ShaderNodeOutputMaterial')
     L(tx.outputs[0],e.inputs[0]); L(tx.outputs[1],mx.inputs[0]); L(tr.outputs[0],mx.inputs[1]); L(e.outputs[0],mx.inputs[2]); L(mx.outputs[0],o.inputs[0]); m.cycles.emission_sampling='NONE'
