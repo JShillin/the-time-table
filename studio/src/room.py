@@ -1,42 +1,36 @@
+import sys
 from dealer import *
-from mathutils.kdtree import KDTree
 TOP=.78
 def polar(pts,r0,rot=0): return [((r0+y)*sin(x+rot),(r0+y)*cos(x+rot)) for x,y in pts]   # clockwise from +y
-def build_table(cards=True):
-    """a clock with years where the hours go; the dealer stands where the hands would be"""
-    R0,R1=.50,1.22; nr,na=300,1900
-    riffs=[]; sw=2*pi/64; lh=.040
-    for k in range(3):
-        p=dense(riff(RIFF*4,sw,lh,.024/.86*1.0,0),.012)
-        # work in metric space at mean radius so corners stay round
-        q=riff(RIFF*4,sw*.86,lh,.022,(k-1)*.0145,6); q=dense(q,.004); riffs.append([(x/.86,y) for x,y in q])
-    lines=[polar(q,.735) for q in riffs]
-    kd=KDTree(sum(map(len,lines))); i=0
-    for l in lines:
-        for x,y in l: kd.insert((x,y,0),i); i+=1
-    kd.balance()
-    P=np.zeros((na,nr,3)); rr=np.linspace(R0,R1,nr)
-    for a in range(na):
-        t=2*pi*a/na; sa,ca=sin(t),cos(t)
-        for j,r in enumerate(rr):
-            x,y=r*sa,r*ca; z=0
-            if .69<r<.945:
-                d=kd.find((x,y,0))[2]
-                if d<.0068: z=-.0085*min(1,(1-(d/.0068)**4)**.5)
-            for rg,wd,dp in((.63,.010,.010),(1.165,.0095,.010)):
-                d=abs(r-rg)
-                if d<wd: z=min(z,-dp*(1-(d/wd)**4)**.5)
-            P[a,j]=(x,y,TOP+z)
-    grid('tabletop',P,'lacquer',wu=True)
-    for k,l in enumerate(lines): tube('griff',[(x,y,TOP-.0035) for x,y in l[:-1]],.0036,['nP','nC','nA'][k] if k!=1 else 'nP',True,res=3)
-    ring('g1',.63,TOP-.004,.0050,'nA',n=240); ring('g2',1.165,TOP-.004,.0050,'nP',n=240)
-    lathe('lift',[(0,TOP-.13),(.505,TOP-.13)],'rubber',90); ring('lr',.40,TOP-.128,.005,'nP',n=120); lathe('lc',rnd([(.20,TOP-.13),(.20,TOP-.115),(.17,TOP-.115)],.004),'brass',60)
-    # years, inlaid in brass where a clock keeps its hours
+def build_inlay(neon=('nP','nO','nA'),ink='inlay',yw=1.5,yh=2.15):
+    """everything that turns: riff trough and tubes, two ring tubes, years, stars, brass lines. Names kept stable."""
+    lh,r0,sw=.040,.020,2*pi/64*.86; out=[]
+    def line(off):
+        q=riff(RIFF*4,sw,lh,r0,off,7); return q
+    c=line(0); seg=[max(1,int(math.dist(a,b)/.005)) for a,b in zip(c,c[1:])]
+    def polarline(off,z):
+        q=line(off); p=[]
+        for (a,b),k in zip(zip(q,q[1:]),seg):
+            for i in range(k): p.append((a[0]+(b[0]-a[0])*i/k,a[1]+(b[1]-a[1])*i/k))
+        return [(x,y,z) for x,y in polar([(x/.86,y) for x,y in p],.735)]
+    W=.0185; prof=[(-W,0),(-W+.0006,-.0085),(-W+.004,-.0115),(0,-.012),(W-.004,-.0115),(W-.0006,-.0085),(W,0)]
+    P=np.array([polarline(o,TOP+z) for o,z in prof]).transpose(1,0,2); grid('trough',P,'trough',wu=True)
+    for sgn in(-1,1): tube('trlip',polarline(sgn*(W+.0012),TOP+.0004),.0017,'brass',True,res=2)
+    for off,n in zip((-.0118,0,.0118),neon): tube('griff',polarline(off,TOP-.0045),.0036,n,True,res=4)
+    for rg,n,nm in((.63,neon[2],'g1'),(1.172,neon[0],'g2')):
+        w=.0105; pr=[(rg-w,TOP),(rg-w+.0006,TOP-.008),(rg-w+.004,TOP-.0115),(rg+w-.004,TOP-.0115),(rg+w-.0006,TOP-.008),(rg+w,TOP)]; lathe('trough',pr,'trough',360)
+        for q in(-1,1): ring('trlip',rg+q*(w+.0012),TOP+.0004,.0017,'brass',n=360)
+        ring(nm,rg,TOP-.0045,.0052,n,n=360)
     ys=list(range(1955,2026,5))
     for i,y in enumerate(ys):
-        a=2*pi*i/len(ys)+pi; text('yr',str(y),'Shrikhand-Regular',.088,'inlay',.0012,.0006,(1.045*sin(a),1.045*cos(a),TOP+.0012),(0,0,-a+pi))
-        a2=a+pi/len(ys); plate('st',[star(.022,.007)],.002,.0004,'inlay',(1.045*sin(a2),1.045*cos(a2),TOP+.001),(0,0,-a2))
-    for r in(.975,1.115): ring('br',r,TOP+.0005,.0016,'brass',n=240)
+        a=2*pi*i/len(ys)+pi; o=text('yr',str(y),'Shrikhand-Regular',.088,ink,.0016,.0017,(1.045*sin(a),1.045*cos(a),TOP+.0012),(0,0,-a+pi)); o.scale=(yw,yh,1); o.data.resolution_u=24; o.data.space_character=1.03
+        a2=a+pi/len(ys); plate('st',[star(.030,.0085)],.003,.0008,ink,(1.045*sin(a2),1.045*cos(a2),TOP+.001),(0,0,-a2))
+    for r in(.952,1.138): ring('br',r,TOP+.0005,.0016,'brass',n=360)
+def build_table(cards=True,inlay=True):
+    """a clock with years where the hours go; the dealer stands where the hands would be. inlay=False leaves the top bare for the spinning ring"""
+    lathe('tabletop',[(.50,TOP),(1.22,TOP)],'lacquer',240)
+    if inlay: build_inlay()
+    lathe('lift',[(0,TOP-.13),(.505,TOP-.13)],'rubber',90); ring('lr',.40,TOP-.128,.005,'nP',n=120); lathe('lc',rnd([(.20,TOP-.13),(.20,TOP-.115),(.17,TOP-.115)],.004),'brass',60)
     lathe('bri',rnd([(.555,TOP+.001),(.555,TOP+.007),(.50,TOP+.007),(.50,TOP-.2),(.51,TOP-.2)],.003),'brass',160)
     lathe('bro',rnd([(1.215,TOP-.01),(1.215,TOP+.008),(1.245,TOP+.008),(1.245,TOP-.02)],.003),'brass',200)
     # channel-tufted velvet rail
