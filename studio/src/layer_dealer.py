@@ -44,11 +44,11 @@ if __name__=='__main__':
     s=full_scene(nstools=0); room=list(s.objects); table=[o for o in room if base(o) in CUT]; hide_from_camera([o for o in room if o not in table]); holdout(table); master_camera(); studio_dome(); dealer_lights(); tame(); extra=list(s.objects)
     for pose in sys.argv[4:]:
         if pose=='face':                                                             # 640 square bust, close up, its own pixel space
-            N=640; holdout([]); camera((.10,-4.6,1.98),(.0,.05,1.80),118,(0,-.2,1.75),11); r=s.render; r.use_border=False; H,he=build_dealer(dealer_root(),pose='face'); mine=new_since(extra)
+            N=640; camera((.10,-4.6,1.98),(.0,.05,1.795),142,(0,-.2,1.75),11); r=s.render; r.use_border=False; H,he=build_dealer(dealer_root(),pose='face'); mine=new_since(extra)
             def near(p): r.resolution_x=r.resolution_y=N; bpy.context.view_layer.update(); c=world_to_camera_view(s,s.camera,Vector(p)); return [round(c.x*N,2),round((1-c.y)*N,2)]
             PROJ[0]=near; m=measure(H,he,pose); m['crop']=[0,0,N,N]; json.dump(m,open(f'{out}/face.json','w')); r.film_transparent=True; r.image_settings.color_mode='RGBA'; s.cycles.adaptive_threshold=.03; render(f'{out}/face.png',round(N*sc),round(N*sc),sm); PROJ[0]=project; master_camera()
             for o in mine: bpy.data.objects.remove(o)
-            continue
+            extra=list(s.objects); holdout(table); continue
         H,he=build_dealer(dealer_root(),pose=pose,fine=sc>1); mine=new_since(extra); json.dump(measure(H,he,pose),open(f'{out}/{pose}.json','w')); vis=[o for o in mine if o.type!='EMPTY']
         shoot(f'{out}/{pose}.png',sc,sm,crop=CROP,alpha=True,threshold=.03 if sc>1 else .06); shadow(f'{out}/{pose}_shadow.png',vis,room)
         for o in mine: bpy.data.objects.remove(o)

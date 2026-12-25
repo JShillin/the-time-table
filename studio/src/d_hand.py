@@ -29,8 +29,8 @@ def groove(C,p,ax,R,r,k=.001):
     if w is None: return
     q=[X[i]-F(p[i]) for i in range(3)]; t=q[0]*F(ax[0])+q[1]*F(ax[1])+q[2]*F(ax[2]); s=np.sqrt(np.maximum(q[0]**2+q[1]**2+q[2]**2-t*t,0)); C._put(w,np.sqrt((s-F(R))**2+t*t)-F(r),k,'-')
 def sculpt_hand(name,h):
-    J=joints(HANDS[name]); allp=np.array([tuple(q) for f in J for q in f]); lo=np.minimum(allp.min(0),(-.045,-.090,-.035))-.012; hi=np.maximum(allp.max(0),(.045,.09,.025))+.020; C=Clay(lo,hi,h)
-    C.box((.0005,.046,-.0005),(.0365,.040,.0135),.0130,0); C.chain([(0,-.060,0),(0,-.022,0),(0,.006,0)],[.0285,.0262,.0245],.022,inner=.006)
+    J=joints(HANDS[name]); allp=np.array([tuple(q) for f in J for q in f]); lo=np.minimum(allp.min(0),(-.045,-.050,-.035))-.012; hi=np.maximum(allp.max(0),(.045,.09,.025))+.020; C=Clay(lo,hi,h)
+    C.box((.0005,.046,-.0005),(.0365,.040,.0135),.0130,0); C.chain([(0,-.022,0),(0,-.010,0),(0,.006,0)],[.0262,.0258,.0245],.022,inner=.006)
     C.ell((.0230,.034,-.0085),(.0165,.031,.0135),.012); C.ell((-.0250,.036,-.0070),(.0130,.032,.0115),.012)     # heel and ball of the palm
     for f in range(4): m=MCP[f]; C.chain([(m[0]*.45,.022,.004),(m[0],m[1]-.004,m[2]+.0015)],[.006,.0100],.008)    # the bones show, a little
     B=Clay(lo,hi,h)
@@ -40,11 +40,11 @@ def sculpt_hand(name,h):
     for f in range(5):
         r=RAD[f] if f<4 else THUMB
         for i in(1,2): groove(C,J[f][i],(J[f][i+1]-J[f][i-1]),r[i]*1.02,.00125)
-    groove(C,(0,-.012,0),(0,1,0),.0262,.0021)
+    groove(C,(0,-.006,0),(0,1,0),.0258,.0021)
     return C.skin(.7)
 def build_hand(parent,side,name,M4,scale=1.18,h=.0011):
     """side +1 viewer's right; M4 places the wrist"""
-    v,f,n=cached(('hand5',name,HANDS[name],h),lambda:sculpt_hand(name,h)); J=joints(HANDS[name])
+    v,f,n=cached(('hand6',name,HANDS[name],h),lambda:sculpt_hand(name,h)); J=joints(HANDS[name])
     if side<0: v=v*np.array([-1,1,1],F); n=n*np.array([-1,1,1],F); f=f[:,::-1].copy()
     e=link(bpy.data.objects.new('hand',None)); e.parent=parent; e.matrix_local=M4@Matrix.Scale(scale,4); solid('palm',(v,f,n),[M['hand']],e)
     s=lambda p:Vector((side*p[0],p[1],p[2]))

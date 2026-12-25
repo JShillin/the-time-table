@@ -38,8 +38,9 @@ class Clay:
         if w is None: return s
         f=np.full(s.d[w].shape,.06,F); g=.008+k*1.5+inner       # each link only touches the clay near it
         for i in range(len(pts)-1):
-            r=max(rad[i],rad[i+1])+g; lo=np.minimum(pts[i],pts[i+1])-r; hi=np.maximum(pts[i],pts[i+1])+r; v,x=s._win(lo,hi)
+            r=max(rad[i],rad[i+1])+g; v,_=s._win(np.minimum(pts[i],pts[i+1])-r,np.maximum(pts[i],pts[i+1])+r)
             if v is None: continue
+            v=tuple(slice(max(p.start,q.start),min(p.stop,q.stop)) for p,q in zip(v,w)); x=(s.ax[0][v[0]][:,None,None],s.ax[1][v[1]][None,:,None],s.ax[2][v[2]][None,None,:])
             u=tuple(slice(a.start-b.start,a.stop-b.start) for a,b in zip(v,w)); f[u]=smin(f[u],s._cone(x,pts[i],pts[i+1],rad[i],rad[i+1]),inner)
         s._put(w,f,k,op); return s
     def box(s,c,half,r,k=.01,op='+',rot=None):

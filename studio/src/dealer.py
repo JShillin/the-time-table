@@ -29,7 +29,7 @@ def build_dealer(root,card=None,visor_strength=0,raise_arm=False,head_rot=None,p
     halo(root,st,p.get('halo',(0,0))); body(root,st); hands={}
     for side,k in((-1,'a'),(1,'b')):
         r=p[k]; S=st(np.array((side*.236,.004,.420))); M4=aim(r['w'],r['fingers'],r['back']); d=(Vector(r['w'])-Vector(r['e'])).normalized()
-        W=Vector(r['w'])-d*.052; sleeve(root,side,S,r['e'],W,r['hand'],M4); hands[k]=build_hand(root,side,r['hand'],M4,h=.0011*q)
+        W=Vector(r['w'])-d*.052; sleeve(root,side,S,r['e'],W,r['hand'],M4); n=spline([W-d*.02,W+d*.012,Vector(r['w'])-d*.012,Vector(r['w'])+Vector(r['fingers']).normalized()*.004],24); tube('wrist',n,.0300,'hand',parent=root,res=10); hands[k]=build_hand(root,side,r['hand'],M4,h=.0011*q)
     he=hands['a']
     if 'card' in p: r=p['a']; he=blank_card(root,aim(r['w'],r['fingers'],r['back']),-1,p['card'])
     return H,he
