@@ -39,7 +39,14 @@ props.json
 reflect.jpg
 room-house.webp
 stage.json
+sterling-burn.webp
+sterling-clip.webp
 sterling-idle.webp
+sterling-offer.webp
+sterling-pick.webp
+sterling-reveal.webp
+sterling-think.webp
+sterling-win.webp
 sterling.json
 table-ring-dim.webp
 table-ring-film.webp
