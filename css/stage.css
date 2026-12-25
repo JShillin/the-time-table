@@ -1,10 +1,66 @@
-#sky{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 45% at 85% 8%,#7a1f4a88,transparent),radial-gradient(70% 50% at 5% 60%,#0c5a6266,transparent),radial-gradient(80% 40% at 60% 105%,#8a332f77,transparent),var(--bg)}
-#sky svg{width:100%;height:100%}
-#scene{position:relative;overflow:hidden;container-type:size}
-.disc{--d:min(158cqh,118cqw);position:absolute;left:50%;top:70%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2);transform:perspective(1100px) rotateX(60deg);filter:none}
-.disc svg{width:100%;height:100%;transform:rotate(var(--r,0deg));transition:transform 1.5s cubic-bezier(.3,.9,.3,1);overflow:visible}
-#dealer{position:absolute;left:50%;bottom:13%;height:min(70cqh,57cqw);aspect-ratio:200/300;transform:translateX(-50%)}
-#game.deal #dealer{height:min(74cqh,57cqw);bottom:9%}
-#dealer svg{width:100%;height:100%;overflow:visible}
-.led{animation:eq 1s ease-in-out infinite alternate;transform-origin:center;transform-box:fill-box}@keyframes eq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
-.halo{animation:bob 4s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-5px)}}
+/* The stage: a fixed picture behind the game. Plate space is 2880x1440 css pixels inside .s-cam, scaled by one transform. */
+#sky,#scene>.disc,#dealer,#lobbyDealer{display:none!important}
+#stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#120811;pointer-events:none;contain:strict;user-select:none;-webkit-user-select:none}
+#stage *{box-sizing:content-box;min-width:0}
+#stage img,#stage canvas{display:block;max-width:none}
+.s-lobby,.s-world,.s-shade{position:absolute;inset:0;overflow:hidden}
+.s-lobby{transition:opacity .9s ease}
+#stage[data-view=world].up .s-lobby,#stage[data-view=pad] .s-lobby{opacity:0}
+.s-cam,.s-sway,.s-par,.s-plates,.s-plate,.s-dealer,.s-breath,.s-gal{position:absolute;left:0;top:0;width:2880px;height:1440px;transform-origin:0 0}
+.s-cam,.s-par{will-change:transform}
+.s-shade{transition:opacity .6s}
+.s-dark{position:absolute;left:-900px;top:-300px;width:4680px;height:2920px;opacity:0;transition:opacity .7s}
+
+/* slow air */
+.s-sway{animation:s-sway 38s ease-in-out infinite alternate}@keyframes s-sway{from{transform:translate(-9px,-5px)}to{transform:translate(9px,6px)}}
+.s-gal{animation:s-gal 180s ease-in-out infinite alternate}@keyframes s-gal{from{transform:translate(-150px,8px)}to{transform:translate(150px,-14px)}}
+.s-breath{transform-origin:1440px 1090px;animation:s-breath 4.6s ease-in-out infinite alternate}@keyframes s-breath{from{transform:none}to{transform:translateY(-2.500px) scale(1.003,1.007)}}
+.s-lobbyin{position:absolute;inset:0}
+.s-key{position:absolute;left:0;top:0;transform-origin:0 0}.s-key img{width:100%;height:100%;animation:s-key 46s ease-in-out infinite alternate;transform-origin:50% 45%}@keyframes s-key{from{transform:scale(1.012)}to{transform:scale(1.045) translateY(-.6%)}}
+.s-veil{position:absolute;inset:0}
+#stage.off *{animation-play-state:paused!important}
+
+/* galaxy: stage.json places it so its core shines through the window beside Sterling. Coordinates of what flies past are the plate's */
+.s-galaxy{position:absolute;will-change:transform}
+.s-life{position:absolute;left:0;top:0}
+.s-night{position:absolute;left:-1000px;top:-400px;width:4880px;height:2240px;background:#060205;opacity:0;transition:opacity .7s}#stage[data-mood=dim] .s-night{opacity:.76}
+.s-comet{position:absolute;left:0;top:0;width:300px;height:5px;margin:-2px 0 0 -300px;transform-origin:100% 50%;border-radius:9px;background:linear-gradient(90deg,#ffdca800,#ffe7c4b0 80%,#fff);filter:drop-shadow(0 0 7px #ffd9a0)}
+.s-ship{position:absolute;left:0;top:0;width:250px;height:110px}.s-flame{animation:s-flame .13s linear infinite alternate}@keyframes s-flame{from{opacity:.5}}
+
+/* room plates, and what carries on past them */
+.s-plate img{position:absolute;left:0;top:0;width:2880px;height:1440px}
+.s-plate .s-main{will-change:transform}
+.s-plate .s-md,.s-plate .s-mu,.s-fall{display:none!important}
+.below .s-plate .s-md,.below .s-fall,.above .s-plate .s-mu{display:block!important}
+.s-md{transform:translateY(1439px) scaleY(-1)}.s-mu{transform:translateY(-1439px) scaleY(-1)}
+.s-pool{position:absolute;left:620px;top:840px;width:1640px;height:600px;opacity:0;transition:opacity .7s}#stage[data-mood=dim] .s-pool{opacity:1}
+.s-edge{position:absolute;top:-60px;width:1600px;height:1620px;display:none}.sides .s-edge{display:block}.s-el{left:-1480px;box-shadow:-3000px 0 0 1500px #10060c}.s-er{left:2760px;box-shadow:3000px 0 0 1500px #10060c}
+.s-edge canvas{position:absolute;inset:0;width:100%;height:100%;transition:filter .7s}
+.s-fall{position:absolute;left:-1500px;top:1439px;width:5880px;height:1500px;background:linear-gradient(180deg,#12081166 0,#120811f2 420px,#120811 700px)}
+.s-glow{position:absolute;left:0;top:0;width:2880px;height:1440px;opacity:.2;will-change:opacity}
+
+/* the tabletop: a 1000px square laid on the table by a homography */
+.s-plane{position:absolute;left:0;top:0;width:1000px;height:1000px;transform-origin:0 0}
+.s-rot,.s-ringbox{position:absolute;inset:0;transform-origin:50% 50%}
+.s-rot{will-change:transform}
+#stage .s-ring{position:absolute;left:0;top:0;width:1000px;height:1000px;will-change:transform}
+.s-blur,.s-chase{opacity:0}
+.s-notch{position:absolute;left:0;top:0;width:760px;height:440px;transform-origin:0 0}
+.s-notch canvas{position:absolute;left:0;top:0}.s-lit{opacity:0;transition:opacity .35s}.s-notch.lit .s-lit{opacity:1}
+.s-dot{position:absolute;left:0;top:0;will-change:transform}
+
+/* the cast */
+.s-seat{position:absolute;left:0;top:0;width:440px;height:250px;transform-origin:50% 214px;will-change:transform}
+#stage.hush .s-seat{opacity:0!important}      /* the front of the table is cleared for the year */
+.s-dealer{z-index:1064;transform-origin:1440px 1090px}
+/* when the room holds its breath, cloth and chrome go dark; light sources do not */
+.s-seat{transition:opacity .25s}.s-dusk{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s}#stage[data-mood=dim] .s-dusk{opacity:.7}
+/* the lights come up with the thunk of the landing */
+#stage.hit .s-dark,#stage.hit .s-pool,#stage.hit .s-lit,#stage.hit .s-dusk,#stage.hit .s-night{transition-duration:.18s}
+.s-dealer.xf .s-breath{isolation:isolate}.s-dealer.xf .s-pose{mix-blend-mode:plus-lighter}
+.s-pose{position:absolute}.s-pose .s-main{position:absolute;inset:0;width:100%;height:100%}
+.s-halo{position:absolute;width:540px;height:540px;mix-blend-mode:screen}
+.s-visor{position:absolute;mix-blend-mode:screen}
+.s-card{position:absolute;left:0;top:0;transform-origin:0 0}
+.s-flag{position:absolute;z-index:2000;width:320px;height:117px;opacity:0;transform-origin:50% 90%}
+.s-fore img{position:absolute;left:0;top:0;width:2880px;height:1440px}
