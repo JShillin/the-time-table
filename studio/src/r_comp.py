@@ -17,7 +17,7 @@ def comp(room,ring=None,dealer=True,angle=0,galaxy='galaxy'):
     if ring: p=lay_ring(pick(ring),angle); c=c*(1-p[...,3:])+p[...,:3]
     im=pil(c)
     if dealer:
-        d=pick('sterling-idle').convert('RGBA'); j=json.load(open(ART+'sterling.json'))['idle']['crop']; d=d.resize((j[2]-j[0],j[3]-j[1]),Image.LANCZOS); im.paste(d,(j[0],j[1]),d)
+        D_=R+'dl/' if os.path.exists(R+'dl/sterling-idle.webp') else ART; d=Image.open(D_+'sterling-idle.webp').convert('RGBA'); j=json.load(open(D_+'sterling.json'))['idle']['crop']; d=d.resize((j[2]-j[0],j[3]-j[1]),Image.LANCZOS); im.paste(d,(j[0],j[1]),d)
     return im
 def sizes(im,out):
     """a TV frame, and a phone whose stage is a 390 x 400 crop of the middle, shown at 2x"""

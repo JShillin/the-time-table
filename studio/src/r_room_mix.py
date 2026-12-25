@@ -11,7 +11,7 @@ MOODS=dict(house=house(),
   film=house(key=.8,fill=.55,lamps=.55,bar=.5,down=.4,well=.6,nP=(1.45,PER),nO=(1.25,PER),nA=(1.25,PER)),
   product=house(key=.8,fill=.45,lamps=.5,bar=.4,down=.35,well=.5,nP=(1.0,ABS),nO=(.9,ABS),nA=(1.0,ABS)),
   pop=house(key=.8,fill=.45,lamps=.5,bar=.4,down=.35,well=.5,nP=(1.45,ORC),nO=(1.35,ORC),nA=(1.35,ORC)),
-  win=house(key=1.5,fill=1.5,lamps=1.9,bar=1.7,down=1.7,well=1.8,nP=(1.5,PER),nO=(1.4,ORC),nA=(1.15,ABS)))
+  win=house(key=1.65,fill=1.7,lamps=2.1,bar=1.7,down=1.6,well=1.8,nP=(1.5,PER),nO=(1.4,ORC),nA=(1.15,ABS)))
 def mix(m):
     lin=np.zeros((*al.shape,3),np.float32); neon=np.zeros(al.shape,np.float32)
     for n,v in m.items():

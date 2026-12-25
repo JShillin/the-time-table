@@ -1,5 +1,6 @@
 """layer_room.py scale samples name [threshold] : the room and table through the master camera as light groups, windows cut to alpha, no dealer.
 Then r_room_mix.py turns one render into the six moods."""
+import os,sys; D_=os.environ.get('DEALER_SRC'); D_ and D_ not in sys.path and sys.path.insert(0,D_)      # a newer Sterling may live elsewhere until the branches meet
 from master import *
 from r_groups import *
 GALAXY=dict(x=-357,y=-17,w=3594,h=1498)     # where galaxy.jpg sits in plate pixels at rest: its core in the window at Sterling's left hand; room to drift 300 px either way
@@ -7,7 +8,7 @@ def room_scene(inlay=False,nstools=0):
     s=reset(); materials(); white_neon(M); build_room(nstools=nstools); build_table(inlay=inlay); lights(); chromeworld(.35); return s
 def assign(s):
     """which switch on the wall turns each thing on"""
-    s.world.lightgroup='stars'; w={'nP':'nP','nPs':'nP','nA':'nA','nAs':'nA','nO':'nO','nC':'nP','opal':'lamps','shell':'lamps','planet':'lamps','planet2':'lamps','barlight':'bar','barback':'bar','gal':'stars'}
+    s.world.lightgroup='stars'; w={'nP':'nP','nPs':'nP','nA':'nA','nAs':'nA','nO':'nO','nC':'nP','opal':'lamps','shell':'lamps','planet':'lamps','planet2':'lamps','barlight':'bar','barback':'bar','gal':'stars','halo':'lamps'}
     group_by_material(s.objects,w)
     for o in s.objects:
         n=o.name.split('.')[0]

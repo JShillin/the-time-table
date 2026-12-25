@@ -2,8 +2,15 @@ import sys
 from dealer import *
 TOP=.78
 def polar(pts,r0,rot=0): return [((r0+y)*sin(x+rot),(r0+y)*cos(x+rot)) for x,y in pts]   # clockwise from +y
+def numeral_brass():
+    """airbrushed brass: pale at the top of each numeral, honey at the foot, a bright bevel. Reads at 14px tall."""
+    m=mat('inlay',(.9,.62,.30),.26,1); t=m.node_tree; N=t.nodes.new; L=t.links.new; b=t.nodes['Principled BSDF']; tc=N('ShaderNodeTexCoord'); sp=N('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'],sp.inputs[0])
+    mr=N('ShaderNodeMapRange'); mr.inputs[1].default_value=-.030; mr.inputs[2].default_value=.030; L(sp.outputs[1],mr.inputs[0]); r=N('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=0; e[0].color=(.55,.23,.045,1); e[1].position=1; e[1].color=(1,.76,.40,1)
+    for p,c in((.34,(.84,.44,.12)),(.50,(1,.62,.24)),(.56,(1,.84,.52))): x=e.new(p); x.color=(*c,1)
+    L(mr.outputs[0],r.inputs[0]); L(r.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=1.35; L(r.outputs[0],b.inputs['Base Color']); return m
 def build_inlay(neon=('nP','nO','nA'),ink='inlay',yw=1.5,yh=2.15):
     """everything that turns: riff trough and tubes, two ring tubes, years, stars, brass lines. Names kept stable."""
+    M['inlay']=numeral_brass(); M['trough']=wear(mat('trough',(.016,.007,.014),.22,0,Coat_Weight=.6,Coat_Roughness=.1),.15,.35,8)
     lh,r0,sw=.040,.020,2*pi/64*.86; out=[]
     def line(off):
         q=riff(RIFF*4,sw,lh,r0,off,7); return q
@@ -74,10 +81,11 @@ def room_materials():
     M['walllacquer']=wear(mat('walllacquer',(.030,.007,.020),.10,0,Coat_Weight=1.,Coat_Roughness=.03),.08,.22,2)
     M['opal']=glow('opal',(1,.56,.25),.34,.80,9); M['planet']=planet_glass('planet',(1,.60,.30),(1,.34,.13)); M['planet2']=planet_glass('planet2',(1,.74,.48),(.62,.20,.16)); M['barlight']=glow('barlight',(1,.50,.18),.30,.45,7); M['barback']=barback(); M['shell']=shell_glass()
     for n,c in(('gAmber',(1,.40,.08)),('gRose',(1,.30,.30)),('gClear',(1,.95,.86)),('gSmoke',(.55,.36,.42)),('gHoney',(1,.66,.22))): M[n]=mat(n,c,.03,0,Transmission_Weight=1.,IOR=1.42)
+    M['gDark']=mat('gDark',(.020,.006,.012),.08,0,Coat_Weight=1.,Coat_Roughness=.03)
 def barback():
     """the glowing panel behind the bottles: brightest at the shelf, gone at the top"""
     m=glow('barback',(1,.34,.07),1,1,1); t=m.node_tree; N=t.nodes.new; L=t.links.new; b=t.nodes['Principled BSDF']; g=N('ShaderNodeNewGeometry'); sp=N('ShaderNodeSeparateXYZ'); L(g.outputs['Position'],sp.inputs[0])
-    mr=N('ShaderNodeMapRange'); mr.interpolation_type='SMOOTHSTEP'; mr.inputs[1].default_value=.65; mr.inputs[2].default_value=.92; mr.inputs[3].default_value=.42; mr.inputs[4].default_value=.0; L(sp.outputs[2],mr.inputs[0]); L(mr.outputs[0],b.inputs['Emission Strength']); return m
+    mr=N('ShaderNodeMapRange'); mr.interpolation_type='SMOOTHSTEP'; mr.inputs[1].default_value=.64; mr.inputs[2].default_value=.86; mr.inputs[3].default_value=.72; mr.inputs[4].default_value=.0; L(sp.outputs[2],mr.inputs[0]); L(mr.outputs[0],b.inputs['Emission Strength']); return m
 def shell_glass():
     """scallop glass: the bulb sits at the root, so the ribs cool from cream to amber toward the lip"""
     m=glow('shell',(1,.50,.20),.9,1.1,26); t=m.node_tree; N=t.nodes.new; L=t.links.new; b=t.nodes['Principled BSDF']; uv=N('ShaderNodeUVMap'); sp=N('ShaderNodeSeparateXYZ'); L(uv.outputs[0],sp.inputs[0])
@@ -88,7 +96,7 @@ def planet_glass(name,c1,c2):
     """an opal lamp that happens to be a gas giant: soft bands, one storm"""
     m=glow(name,c1,.20,.72,8); t=m.node_tree; N=t.nodes.new; L=t.links.new; b=t.nodes['Principled BSDF']; tc=N('ShaderNodeTexCoord'); mp=N('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.5,.5,5.2)
     n=N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=1.6; n.inputs['Detail'].default_value=5; n.inputs['Distortion'].default_value=.5; L(tc.outputs['Generated'],mp.inputs[0]); L(mp.outputs[0],n.inputs['Vector'])
-    r=N('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=.36; e[0].color=(*c2,1); e[1].position=.60; e[1].color=(*c1,1); L(n.outputs[0],r.inputs[0]); L(r.outputs[0],b.inputs['Emission Color']); return m
+    r=N('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=.42; e[0].color=(*[v*.55 for v in c2],1); e[1].position=.56; e[1].color=(*c1,1); L(n.outputs[0],r.inputs[0]); L(r.outputs[0],b.inputs['Emission Color']); return m
 def sweep(name,outlines,m,parent=None):
     """one closed outline per step of a moulding profile, all with the same number of points"""
     return grid(name,np.array(outlines,float).transpose(1,0,2),m,wu=True,parent=parent)
@@ -115,13 +123,14 @@ def bottles(R,z,a0,a1,seed=5):
     S=[[(0,0),(.040,0),(.043,.01),(.043,.17),(.030,.205),(.014,.225),(.013,.29),(.017,.293),(.017,.305),(0,.305)],[(0,0),(.052,0),(.058,.02),(.055,.09),(.030,.13),(.014,.15),(.013,.20),(.019,.205),(0,.206)],
        [(0,0),(.030,0),(.032,.01),(.032,.24),(.022,.27),(.012,.285),(.012,.34),(.016,.345),(0,.36)],[(0,0),(.036,0),(.064,.055),(.050,.11),(.018,.14),(.014,.19),(.026,.215),(.026,.235),(0,.255)],
        [(0,0),(.046,0),(.046,.13),(.040,.145),(.016,.155),(.016,.19),(.022,.192),(.022,.215),(0,.217)],[(0,0),(.034,0),(.044,.05),(.030,.12),(.040,.17),(.014,.21),(.012,.27),(.016,.272),(0,.29)]]
-    rs=random.Random(seed); G=['gAmber','gRose','gClear','gSmoke','gHoney','gAmber','gHoney']; cache={}; a=a0
+    rs=random.Random(seed); G=['gAmber','gRose','gClear','gSmoke','gHoney','gAmber','gDark','gDark']; cache={}; a=a0
     while a<a1:
         k=rs.randrange(6); g=rs.choice(G); sc=rs.uniform(.92,1.22); r=R+rs.uniform(-.05,.05)
         if rs.random()<.86:
             if (k,g) not in cache: o=lathe('bottle',rnd(S[k],.006,3),g,28); cache[k,g]=o.data
             else: o=link(bpy.data.objects.new('bottle',cache[k,g]))
             o.location=(r*sin(a),r*cos(a),z); o.scale=(sc,sc,sc*rs.uniform(.95,1.1)); o.rotation_euler=(0,0,rs.uniform(0,6))
+            if rs.random()<.6: top=S[k][-1][1]*o.scale[2]; q=(r*sin(a),r*cos(a)); lathe('stopper',rnd([(.0,z+top+.030),(.017,z+top+.024),(.020,z+top+.008),(.016,z+top-.014)],.004,3),'brass',20,(*q,0))
             a+=rs.uniform(.017,.024)*sc
         else: a+=.030
 def tubchair(x,y,z0,rot,m='chairvelvet'):
@@ -175,7 +184,8 @@ def build_room(H=4.2,R=7.0,nstools=6):
     for i in range(nb+1):
         a=(i-nb/2)*st; x,y=(R-.10)*sin(a),(R-.10)*cos(a)   # ribbed velvet pilasters with brass shoes and a shell of light
         lathe('pil',[(.21,D),(.21,H)],'roomvelvet',180,(x,y,0),flute=lambda t,j:-.022*(1-abs(math.sin(t*9))**.6))
-        for z,h in((D,.22),(3.24,.10),(H-.16,.16)): lathe('shoe',rnd([(.235,z),(.24,z+.02),(.24,z+h-.03),(.215,z+h)],.01),'brass',60,(x,y,0))
+        lathe('collar',rnd([(.20,3.235),(.285,3.245),(.285,3.285),(.262,3.30),(.262,3.80),(.285,3.815),(.285,3.855),(.20,3.865)],.008),'brass',144,(x,y,0),flute=lambda t,j:-.012*(1-abs(math.sin(t*12))**.6) if 8<j<30 else 0)
+        for z,h in((D,.22),(H-.16,.16)): lathe('shoe',rnd([(.235,z),(.24,z+.02),(.24,z+h-.03),(.215,z+h)],.01),'brass',60,(x,y,0))
         q=(R-.34); sconce(q*sin(a),q*cos(a),2.10,a)
     # the riff, running round the cornice in a brass-lipped trough
     sw,lh,r0=.25,.084,.041; rc=R-.27; L_=sw*16*5; W=.040; wrap=lambda q,z,d=0:[((rc+d)*sin((x-L_/2)/rc),(rc+d)*cos((x-L_/2)/rc),z+y) for x,y in q]; z=3.355

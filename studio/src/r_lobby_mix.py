@@ -2,10 +2,10 @@
 from r_mix import *
 sh,src=sys.argv[1],sys.argv[2]; final='final' in sys.argv; G=load(R+src+'.npz'); G.pop('alpha'); h,w=next(iter(G.values())).shape[:2]
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); yy,xx=np.mgrid[0:h,0:w].astype(np.float32); X=xx/w; Y=yy/h
-W=dict(key=1.,fill=.8,lamps=1.,bar=.9,down=1.,well=1.,stars=1.,face=1.,nP=(1.,PER),nO=(1.,ORC),nA=(.85,ABS),tP=(.95,PER),tO=(.9,ORC),tA=(.62,ABS))
-SHADE=dict(wide=lambda:.13+.87*ss(.30,.66,X+.10*(Y-.5)),tall=lambda:1-.955*ss(.50,.80,Y))[sh]().astype(np.float32)
+W=dict(key=1.25,fill=.8,lamps=1.,bar=.9,down=1.,well=1.,stars=1.45,face=1.35,nP=(1.,PER),nO=(1.,ORC),nA=(.85,ABS),tP=(1.15,PER),tO=(1.1,ORC),tA=(.9,ABS))
+SHADE=dict(wide=lambda:(.10+.90*ss(.32,.64,X+.10*(Y-.5))),tall=lambda:1-.965*ss(.50,.74,Y))[sh]().astype(np.float32)
 SOFT=dict(wide=('stars','nP','nA','well'),tall=('well',))[sh]                              # these survive a little longer in the shade, so the dark has shape
-if sh=='tall': W.update(fill=.5,down=.8)
+if sh=='tall': W.update(fill=.5,down=1.1)
 lin=np.zeros((h,w,3),np.float32); neon=np.zeros((h,w),np.float32)
 for n,g in G.items():
     v=W.get(n,1.); m=SHADE**(.72 if n in SOFT else 1.15)

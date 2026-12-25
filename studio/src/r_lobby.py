@@ -1,6 +1,6 @@
 """r_lobby.py wide|tall scale samples name [threshold] : key art, as light groups. r_lobby_mix.py finishes it.
 wide: low at the table's shoulder, Sterling at right against the galaxy, the left side left quiet. tall: from the rail, up into the well."""
-import sys
+import os,sys; D_=os.environ.get('DEALER_SRC'); D_ and sys.path.insert(0,D_)      # a newer Sterling may live elsewhere until the branches meet
 from layer_room import *
 SHOT=dict(wide=(2560,1440),tall=(1290,2400))
 def well_neon():
@@ -9,27 +9,53 @@ def well_neon():
             k=int(o.data.materials[0].name.split('.')[0][1:]); f=.90**k; o.data.materials[0]=glow(f'wn{k}',[PER,PER,ABS][k%3],.85*f*(.7 if k%3==2 else 1),1.7*f*(.7 if k%3==2 else 1),5*f)
 def props():
     M['enR']=mat('enR',(.75,.13,.20),.3,0,Coat_Weight=.6); M['enI']=mat('enI',(.18,.50,.72),.3,0,Coat_Weight=.6); M['enB']=mat('enB',(.80,.50,.08),.3,0,Coat_Weight=.6)
+def sterling(pose,sign='film',strength=1.0):
+    """the dealer from his own machine's sculpt, his visor on, a mystery card in his hand if the pose holds one"""
+    H_,he=build_dealer(dealer_root(),pose=pose,fine=False); only_for_him(studio_dome(strength=.85)); dealer_lights()
+    if he and he.name.startswith('card'): e=link(bpy.data.objects.new('sign',None)); e.parent=he; e.scale=(1.56,)*3; e.location=(0,0,.0012); mystery_card(e,sign)
+    for n,k_ in(('table',.42),('hair',.35),('dealer',.8)): l=bpy.data.objects[n]; l.data.energy*=k_; l.visible_glossy=False
+    v=next(o for o in bpy.context.scene.objects if o.name.split('.')[0]=='visor'); m=v.data.materials[0]; im=bpy.data.images.load(visor_meter()); t=m.node_tree; b=t.nodes['Principled BSDF']; tx=t.nodes.new('ShaderNodeTexImage'); tx.image=im; tx.extension='EXTEND'
+    uv=v.data.uv_layers.active or v.data.uv_layers.new(); nu,nv=160,60
+    for p in v.data.polygons:
+        for li in p.loop_indices: q=v.data.loops[li].vertex_index; uv.data[li].uv=((q//nv)/(nu-1),(q%nv)/(nv-1))
+    t.links.new(tx.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=2.2*strength
+def only_for_him(dome):
+    """the painted studio answers only to rays that left Sterling, so the lacquer table still mirrors the real room"""
+    t=dome.data.materials[0].node_tree; N=t.nodes.new; L=t.links.new; mx=next(n for n in t.nodes if n.type=='MIX_SHADER'); a=mx.inputs[0].links[0].from_socket
+    g=N('ShaderNodeNewGeometry'); lp=N('ShaderNodeLightPath'); sc=N('ShaderNodeVectorMath'); sc.operation='SCALE'; L(g.outputs['Incoming'],sc.inputs[0]); L(lp.outputs['Ray Length'],sc.inputs['Scale']); ad=N('ShaderNodeVectorMath'); L(g.outputs['Position'],ad.inputs[0]); L(sc.outputs[0],ad.inputs[1])
+    sp=N('ShaderNodeSeparateXYZ'); L(ad.outputs[0],sp.inputs[0]); last=a
+    for sock,op,v in((sp.outputs[2],'GREATER_THAN',TOP+.022),):
+        c=N('ShaderNodeMath'); c.operation=op; c.inputs[1].default_value=v; L(sock,c.inputs[0]); m=N('ShaderNodeMath'); m.operation='MULTIPLY'; L(last,m.inputs[0]); L(c.outputs[0],m.inputs[1]); last=m.outputs[0]
+    ln=N('ShaderNodeVectorMath'); ln.operation='DISTANCE'; ln.inputs[1].default_value=(0,0,1.45); L(ad.outputs[0],ln.inputs[0]); c=N('ShaderNodeMath'); c.operation='LESS_THAN'; c.inputs[1].default_value=1.12; L(ln.outputs['Value'],c.inputs[0]); m=N('ShaderNodeMath'); m.operation='MULTIPLY'; L(last,m.inputs[0]); L(c.outputs[0],m.inputs[1]); L(m.outputs[0],mx.inputs[0]); return dome
+def visor_meter():
+    """LED meter: the sixteen beats of the riff, mirrored about a centre line, in champagne"""
+    from PIL import Image,ImageDraw
+    W,H=1600,480; im=Image.new('RGB',(W,H),(0,0,0)); d=ImageDraw.Draw(im); bars=[2,3,5,4,3,6,7,4,2,3,4,8,6,5,3,2]; x0=300; cw=(W-2*x0)/16
+    for i,b in enumerate(bars):
+        for j in range(b):
+            for s_ in(-1,1): y=H/2+s_*(6+j*17+7); d.rounded_rectangle((x0+i*cw+11,y-5,x0+(i+1)*cw-11,y+5),3,fill=(255,196,112) if j<5 else (255,232,190))
+    p=A+'renders/lobby_visor.png'; im.save(p); return p
 def shot_wide():
-    root=dealer_root(); H_,he=build_dealer(root,visor_strength=0.55); c=link(bpy.data.objects.new('card',None)); c.parent=root; c.location=(-.335,-.375,.60); c.rotation_euler=(math.radians(84),math.radians(9),math.radians(-14)); mystery_card(c,'film')
-    props(); 
+    sterling('offer'); props()
     for x,y,n,m,sd in((.62,-.80,6,'enR',1),(.70,-.73,3,'enB',2),(-.93,.12,5,'enI',4)): stack(x,y,TOP,n,m,sd)
-    coupe((-.80,-.62,TOP)); g=bpy.data.objects['galaxy']; g.location=(4.2,0,.6)
-    camera((-1.72,-3.10,1.16),(-.86,0,1.86),25,(0,-.15,1.8),2.8)
-    k=area('face',(-1.7,-2.3,2.7),(0,-.1,1.75),.9,30,(1,.83,.64),spread=.8); r=area('rimw',(1.5,1.1,2.5),(0,0,1.7),.5,46,(1,.62,.34),spread=1.0); r2=area('rimt',(-1.3,1.3,2.1),(0,0,1.7),.4,24,(.35,.85,1.0),spread=1.0); set_group([k,r,r2],'face')
+    coupe((-.62,-.86,TOP)); bpy.data.objects['galaxy'].location=(11.6,0,-8.0); cx=-.90
+    lens_box((cx,-2.05,1.45),math.radians(3),.97,-.47,2560/1440,1.8)
+def lens_box(loc,yaw,top,bottom,aspect,f):
+    """a level camera with lens shift, set by the slopes at the top and bottom of the frame, so tall things stand straight"""
+    v=top-bottom; cm=camera(loc,(loc[0]-math.sin(yaw),loc[1]+math.cos(yaw),loc[2]),24,(0,-.15,1.8),f); d=cm.data; d.sensor_width=d.sensor_height=36
+    if aspect>1: d.sensor_fit='HORIZONTAL'; d.lens=36/(v*aspect); d.shift_y=(top+bottom)/2/(v*aspect)
+    else: d.sensor_fit='VERTICAL'; d.lens=36/v; d.shift_y=(top+bottom)/2/v
 def shot_tall():
-    root=dealer_root(); H_,he=build_dealer(root,visor_strength=0.55); c=link(bpy.data.objects.new('card',None)); c.parent=root; c.location=(-.335,-.375,.60); c.rotation_euler=(math.radians(84),math.radians(9),math.radians(-14)); mystery_card(c,'film')
-    g=bpy.data.objects['galaxy']; g.location=(-3.5,0,2.4); s=bpy.context.scene
-    cm=camera((0,-2.02,1.30),(0,0,1.30),24,(0,-.15,1.8),3.2); cm.data.sensor_fit='VERTICAL'; cm.data.sensor_height=36; cm.data.lens=36/2.62; cm.data.shift_y=.0
-    cm.data.shift_y=-(1.31-1.36)*-1/2.62 if False else (1.36-1.31)/2.62
-    k=area('face',(-1.2,-2.2,2.5),(0,-.1,1.75),.8,22,(1,.83,.64),spread=.8); r=area('rimw',(1.3,1.0,2.5),(0,0,1.7),.5,34,(1,.62,.34),spread=1.0); r2=area('rimt',(-1.3,1.0,2.3),(0,0,1.7),.4,24,(.35,.85,1.0),spread=1.0); set_group([k,r,r2],'face')
+    sterling('pick'); bpy.data.objects['galaxy'].location=(-1.4,0,-7.9)
+    lens_box((0,-1.90,1.32),0,1.20,-1.28,1290/2400,2.4)
 if __name__=='__main__':
     sh,sc,sm,out=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; th=float(sys.argv[5]) if len(sys.argv)>5 else .03; W_,H_=SHOT[sh]
-    s=room_scene(inlay=True,nstools=0); M['inlay'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.35; well_neon()
+    s=room_scene(inlay=True,nstools=0); M['inlay'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=1.1; well_neon()
     globals()['shot_'+sh](); assign(s)
     for o in s.objects:
         n=o.name.split('.')[0]
-        if n in('face','rimw','rimt'): o.lightgroup='face'
+        if n in('face','rimL','rimR','dome','visor'): o.lightgroup='face'
         ms=getattr(o.data,'materials',None)
-        if ms and ms[0] and ms[0].name.startswith('visor'): o.lightgroup='face'
-        if n in('griff','g1','g2') : o.lightgroup='t'+o.lightgroup[-1]                     # table neon on its own dimmer
+        if ms and ms[0] and ms[0].name.startswith(('halo','visor')): o.lightgroup='face'
+        if n in('griff','g1','g2'): o.location.z+=.0052; o.lightgroup='t'+o.lightgroup[-1]                     # table neon on its own dimmer
     s.render.filter_size=1.3; render_groups(A+'renders/'+out,round(W_*sc),round(H_*sc),sm,th,alpha=False)
