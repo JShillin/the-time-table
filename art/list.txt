@@ -37,7 +37,12 @@ list.txt
 lobby.webp
 props.json
 reflect.jpg
+room-dim.webp
+room-film.webp
 room-house.webp
+room-pop.webp
+room-product.webp
+room-win.webp
 stage.json
 sterling-burn.webp
 sterling-clip.webp
