@@ -1,10 +1,14 @@
+/* The Time Table: state, rules, screens, the timeline, clips and phones. */
 {
-let role='local',me=null,peer=null,conns=[],up=null,drag=null,stealFor=null,seen='',shown='';   // shown: the reveal whose answer is already out
+let role='local',me=null,peer=null,conns=[],up=null,drag=null,stealFor=null,seen='',shown='',keyed=false,inLobby=false;   // shown: the reveal whose answer is already out
 
 let S={phase:'lobby',teams:[{name:'Team 1',chips:3,cards:[]},{name:'Team 2',chips:3,cards:[]}],target:10,turn:0,spin:0,used:[],cur:null,pos:0,bets:{},res:null,dc:false,room:null};
 
 const snap=()=>{Sound.play('tap');try{navigator.vibrate?.(8)}catch{}};
 let tt;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2800)};
+const lim=(a,x,b)=>Math.max(a,Math.min(b,x)),rem=()=>parseFloat(getComputedStyle(document.documentElement).fontSize);
+const paint=(el,h)=>el._h===h?false:(el._h=h,el.innerHTML=h,true),words=(el,t)=>{if(el.textContent!==t)el.textContent=t};   // touch the page only when something changed
+const plural=(n,w)=>n+' '+w+(n==1?'':'s');
 
 /* ---------- rules ---------- */
 const card=id=>CARDS[id],T=()=>S.teams[S.turn];
@@ -14,119 +18,198 @@ const left=c=>DECK.filter(k=>k.c==c&&!S.used.includes(k.id));
 const draw=c=>{const pool=c?left(c):DECK.filter(k=>!S.used.includes(k.id));if(!pool.length)return null;const k=pool[Math.random()*pool.length|0];S.used.push(k.id);return k.id};
 const fits=(L,p,y)=>(p==0||card(L[p-1]).y<=y)&&(p==L.length||card(L[p]).y>=y);
 const pickup=c=>{const id=draw(c);if(id==null)return false;S.cur=id;S.pos=Math.ceil(line().length/2);S.bets={};S.res=null;S.phase='deal';return true};
-function apply(a,from=null){
+const rivals=()=>S.teams.map((t,i)=>i).filter(i=>i!==S.turn&&S.teams[i].chips>0&&S.bets[i]==null);   // who can still challenge
+const best=()=>Math.max(...S.teams.map(t=>t.cards.length));
+function apply(a,from=null){let after=null;
  const mine=from==null||from===S.turn;
  if(a.t=='name'&&S.phase=='lobby'&&S.teams[a.i])S.teams[a.i].name=String(a.v).slice(0,18)||S.teams[a.i].name;
  else if(a.t=='cat'&&S.phase=='pick'&&mine){let c=a.c;S.dc=c=='x';if(c=='x'){const o=Object.keys(CATS).filter(k=>left(k).length);c=o[Math.random()*o.length|0]}S.cat=c;pickup(c)}
  else if(a.t=='pos'&&S.phase=='deal'&&mine)S.pos=Math.max(0,Math.min(line().length,a.p|0));
  else if(a.t=='swap'&&S.phase=='deal'&&mine&&T().chips>0&&left(S.cat).length){T().chips--;pickup(S.cat)}
  else if(a.t=='lock'&&S.phase=='deal'&&mine){S.phase='steal';Sound.play('lock');if(S.teams.length<2)return apply({t:'show'})}
- else if(a.t=='bet'&&S.phase=='steal'){const i=from==null?a.i:from;if(i!==S.turn&&S.teams[i]?.chips>0&&S.bets[i]==null&&a.p!==S.pos&&a.p>=0&&a.p<=line().length&&!Object.values(S.bets).includes(a.p)){S.bets[i]=a.p;S.teams[i].chips--;Sound.play('chip')}}
+ else if(a.t=='bet'&&S.phase=='steal'){const i=from==null?a.i:from;if(i!==S.turn&&S.teams[i]?.chips>0&&S.bets[i]==null&&a.p!==S.pos&&a.p>=0&&a.p<=line().length&&!Object.values(S.bets).includes(a.p)){S.bets[i]=a.p;S.teams[i].chips--;Sound.play('chip');after=()=>Moments.bet?.({S,team:i,pos:a.p,pad:role=='pad'})}}
  else if(a.t=='show'&&S.phase=='steal'&&mine){const L=line(),y=card(S.cur).y,ok=fits(L,S.pos,y);let st=null;
   if(ok){T().cards.push(S.cur);if(S.dc)T().chips++}else{const w=Object.keys(S.bets).find(i=>fits(L,S.bets[i],y));if(w!=null){st=+w;S.teams[st].cards.push(S.cur)}}
   let at=S.pos;if(!ok){at=L.findIndex(i=>card(i).y>y);if(at<0)at=L.length}
   S.res={ok,st,at};S.phase='reveal'}
- else if(a.t=='next'&&S.phase=='reveal'&&mine){const best=Math.max(...S.teams.map(t=>t.cards.length));if(best>=S.target||S.used.length>=DECK.length){S.phase='over'}else{S.turn=(S.turn+1)%S.teams.length;S.spin++;S.phase='pick'}S.cur=null;S.res=null;S.bets={}}
+ else if(a.t=='next'&&S.phase=='reveal'&&mine){if(best()>=S.target||S.used.length>=DECK.length){S.phase='over'}else{S.turn=(S.turn+1)%S.teams.length;S.spin++;S.phase='pick'}S.cur=null;S.res=null;S.bets={}}
  else if(a.t=='play'&&mine&&S.cur!=null){openVideo();return}
  else return;
- stealFor=null;sync()}
+ stealFor=null;sync();after?.()}
 function act(a){if(role=='pad'){if(a.t=='pos')S.pos=a.p;if(up?.open)up.send(a);else toast('Reconnecting to the table…');if(a.t=='pos')render()}else apply(a)}
 let old=null;   // the unfinished game the lobby can resume
 const store=()=>{try{localStorage.timeTable=JSON.stringify(S.phase=='lobby'&&old?old:S)}catch{}};
 function toLobby(){closeVideo();if(S.phase!='over')old=JSON.parse(JSON.stringify(S));S.phase='lobby';sync()}
-$('stay').onclick=()=>$('leave').close();$('go').onclick=()=>{$('leave').close();toLobby()};
 function sync(){store();conns.forEach(c=>c.open&&c.send({S}));render()}
 
-/* ---------- render ---------- */
-const els=new Map();
+/* ---------- the timeline: shell cards in a brass rail ---------- */
+const els=new Map(),bigMQ=matchMedia('(min-width:1000px) and (min-height:600px) and (orientation:landscape)');
 const key=()=>S.phase+S.turn+S.cur,veiled=()=>S.phase=='reveal'&&shown!==key(),phase=()=>veiled()?'steal':S.phase;   // what players may see right now
 const seats=()=>veiled()?S.teams.map((t,i)=>({...t,cards:t.cards.filter(c=>c!==S.cur),chips:t.chips-(S.res.ok&&S.dc&&i==S.turn?1:0)})):S.teams;   // scores, without giving the result away
-function face(el,id,cur){const k=card(id),hide=cur&&phase()!='reveal';el.innerHTML=`${hide?art(k.c):''}<div class="h"><span class="y">${hide?'?':k.y}</span><span class="n">${hide?MYST[k.c]:esc(k.n)}</span>${hide?'':ICON[k.c]}</div><div class="b"><span>${hide?'':CATS[k.c]}</span><span class="t"></span></div>`;el.dataset.f=(cur?'c':'')+(hide?'h':'')}
-const canPlay=()=>role!='pad'||me===S.turn;
-function layout(){const box=$('line'),H=box.clientHeight,L=line(),n=L.length,cur=S.cur,at=phase()=='reveal'?S.res.at:S.pos,ex=cur!=null?30:0,m=Math.max(0,n-1+(cur!=null?1:0)),ch=Math.max(58,Math.min(116,H-ex-m*32));box.style.setProperty('--ch',ch+'px');
- const st=Math.max(16,Math.min(54,(H-ch-ex)/Math.max(1,m)));box.style.setProperty('--st',st+'px');box._st=st;
+const canPlay=()=>role!='pad'||me===S.turn,flat=()=>role!='pad'&&bigMQ.matches;
+// the largest size at which a card name fits its space: one line if that stays readable, otherwise wrapped. Gives [size, lines]
+const pen=document.createElement('canvas').getContext('2d'),wide=new Map();
+const measure=w=>{if(!wide.has(w)){pen.font='700 100px "League Spartan",sans-serif';wide.set(w,pen.measureText(w).width/100)}return wide.get(w)};
+function fit(txt,w,h,max,min){const one=Math.min(w/measure(txt)*.97,h/1.05,max),W=txt.split(' '),sp=measure(' ');if(one>=max*.86)return[one,1];
+ for(let s=max;s>=min;s-=.5){let rows=1,x=0,ok=true;for(const q of W){const m=measure(q)*s;if(m>w){ok=false;break}if(x&&x+sp*s+m>w){rows++;x=m}else x+=(x?sp*s:0)+m}if(ok&&rows*s*1.1<=h)return s>one*1.06?[s,rows]:[one,1]}
+ return h/min/1.1>=2?[min,Math.floor(h/min/1.1)]:[Math.max(one,min),1]}
+// where everything stands. a: the running axis; step: one year card; size: the mystery card; gap(p): the middle of gap p
+function geo(){const box=$('line'),R=rem(),F=flat(),n=line().length,has=S.cur!=null,duel=phase()=='steal'&&S.teams.length>1,at=!has?0:phase()=='reveal'?S.res.at:S.pos,W=box.clientWidth,H=box.clientHeight;
+ if(F){const air=.45*R,size=has?lim(9*R,W*.145,lim(9*R,H*1.04,14*R)):0,room=W-(has?size+air:0),step=lim(3.4*R,room/Math.max(n,1),Math.min(10.5*R,H*.86)+air),x0=Math.max(0,(W-n*step-(has?size+air:0)+air)/2),h=H*.9;
+  return{F,R,n,has,at,W,H,step,size,air,off:i=>x0+i*step+(has&&i>=at?size+air:0),cur:x0+at*step,gap:p=>x0-air/2+p*step+(has&&p>at?size+air:has&&p==at?size/2+air/2:0),w:step-air,h}}
+ const tall=role=='pad'?1.24:1,size=has?(duel?lim(3.3*R,H*.24,5.4*R):lim(3.7*R,H*.3,6.3*tall*R)):0,step=lim(1.25*R,(H-size)/Math.max(n,1),3.35*tall*R),pad=.95*R,lane=duel||(phase()=='reveal'&&Object.keys(S.bets).length)?2.75*R:0;   // beside the cards: a lane for chips
+ return{F,R,n,has,at,W,H,step,size,lane,air:0,off:i=>i*step+(has&&i>=at?size:0),cur:at*step,gap:p=>p*step+(has&&p>at?size:has&&p==at?size/2:0),w:W-2*pad-lane,h:step+.8*R,pad}}
+function face(e,id,isCur,G){const k=card(id),hide=isCur&&phase()!='reveal',f=e.firstChild,R=G.R;
+ if(hide)f.innerHTML=`<span class="q" aria-hidden="true">?</span><span class="tx"><b class="n">${MYST[k.c]}</b><small class="t"></small></span>`;
+ else f.innerHTML=`<b class="y">${k.y}</b><span class="n"><span>${esc(k.n)}</span></span><i class="sg ${k.c}">${ICON[k.c]}</i>${isCur?'<small class="t"></small>':''}`}
+function dress(e,id,isCur,G){const R=G.R,big=isCur&&phase()=='reveal';if(isCur&&!big)return;let yf,nf,rows;const n=card(id).n;   // type sizes for this card at this size
+ if(G.F){const w=isCur?G.size:G.w,h=isCur?G.H:G.h;yf=Math.min(w*.315,3.1*R,h*.34);[nf,rows]=fit(n,w-(isCur?1.500:1.200)*R,h-yf*1.02-(isCur?2:3.250)*R,(isCur?1.600:1.1)*R,.7*R)}
+ else{const h=isCur?G.size:G.step;yf=isCur?lim(1.7*R,h*.5,2.6*R):lim(1.08*R,h*.6,1.9*R);[nf,rows]=fit(n,isCur?G.W-5.200*R-yf*2.62:G.w-yf*2.62-(G.step<2*R?3.850:4.600)*R,h-(isCur?1.7:.5)*R,(isCur?1.2:1.08)*R,.74*R)}
+ e.style.setProperty('--yf',yf.toFixed(1)+'px');e.style.setProperty('--nf',nf.toFixed(1)+'px');e.classList.toggle('one',rows==1)}
+const lean=id=>((id*7)%5-2)*.14;
+function layout(){const box=$('line'),n0=line().length,has0=S.cur!=null;$('tray').style.setProperty('--want',((n0*3.35+(has0?(phase()=='steal'&&S.teams.length>1?5.4/(role=='pad'?1.24:1):6.3):0))*(role=='pad'?1.24:1)).toFixed(2)+'rem');$('game').style.setProperty('--n',n0);
+ const G=geo(),{F,step,size}=G,L=line(),cur=S.cur,ph=phase();box._G=G;box.classList.toggle('flat',F);$('tray').classList.toggle('flat',F);$('tray').classList.toggle('bets',ph=='reveal'&&Object.keys(S.bets).length>0);$('tray').classList.toggle('dense',!F&&step<2*G.R);
  const live=new Set(L);if(cur!=null)live.add(cur);
- for(const[id,e]of els)if(!live.has(id)){els.delete(id);e.style.opacity=0;setTimeout(()=>e.remove(),300)}
- const put=(id,y,z,isCur)=>{let e=els.get(id),fresh=!e;if(!e){e=document.createElement('div');els.set(id,e);box.append(e)}
-  const want=(isCur?'c':'')+(isCur&&phase()!='reveal'?'h':'');if(e.dataset.f!==want||fresh){const flip=!fresh&&want=='c';face(e,id,isCur);if(flip&&!still)e.animate([{rotate:'y 90deg'},{rotate:'y 0deg'}],{duration:380,easing:'ease-out'})}
-  e.className='pc'+(isCur?' cur':'')+(isCur&&phase()!='reveal'?' myst '+card(id).c:'')+(isCur&&phase()=='reveal'?(S.res.ok?' good still':' bad still'):isCur&&phase()!='deal'?' still':'');e.style.zIndex=z;
-  if(drag&&isCur){e.classList.add('drag');e.style.zIndex=99}else e.style.transform=`translateY(${y}px) rotate(${((id*7)%5-2)*.35}deg)`;
-  if(isCur){e.tabIndex=0;e.setAttribute('role','slider');e.setAttribute('aria-label',(phase()=='reveal'?card(id).n:'Mystery card')+', position in timeline');e.setAttribute('aria-valuemin',0);e.setAttribute('aria-valuemax',n);e.setAttribute('aria-valuenow',at);
-   e.querySelector('.t').textContent=phase()=='deal'?(canPlay()?'Slide me':''):phase()=='steal'?'Locked':S.res.ok?'Keeps it':S.res.st!=null?'Stolen':'Burned'}
-  else['tabindex','role','aria-label','aria-valuemin','aria-valuemax','aria-valuenow'].forEach(a=>e.removeAttribute(a));
-  if(fresh&&!still)e.animate([{transform:`translateY(${isCur?-H:y+60}px) rotate(${isCur?-24:0}deg)`,opacity:isCur?1:0},{transform:e.style.transform,opacity:1}],{duration:isCur?620:300,easing:'cubic-bezier(.2,1.1,.4,1)'})};
- L.forEach((id,i)=>put(id,(cur!=null&&i>=at?i+1:i)*st+(cur!=null&&i>=at?ex:0),i>=at&&cur!=null?i+2:i+1,false));
- if(cur!=null)put(cur,at*st,at+1,true);
- box.querySelectorAll('.slot').forEach(e=>e.remove());
- if(phase()=='steal'){const who=veiled()?null:role=='pad'?(me!==S.turn&&S.teams[me]?.chips>0&&S.bets[me]==null?me:null):stealFor;
-  for(let p=0;p<=n;p++){if(p==S.pos)continue;const owner=Object.keys(S.bets).find(i=>S.bets[i]===p);if(owner==null&&who==null)continue;
-   const b=document.createElement('button');b.className='slot';b.style.background=COL[owner??who];b.style.top=Math.max(0,Math.min(H-30,(p<S.pos?p*st:p==n?n*st+ex+ch-20:(p+1)*st+ex)-15))+'px';b.textContent=owner!=null?S.teams[owner].name+'’s chip':'Chip here';b.disabled=owner!=null;b.style.opacity=1;b.onclick=()=>act({t:'bet',i:who,p});box.append(b)}}
-}
+ for(const[id,e]of els)if(!live.has(id)){els.delete(id);e.style.opacity=0;e.style.pointerEvents='none';setTimeout(()=>e.remove(),300)}
+ const put=(id,x,y,w,h,z,isCur)=>{let e=els.get(id),fresh=!e;if(!e){e=document.createElement('div');e.dataset.id=id;e.innerHTML='<div class="face"></div>';els.set(id,e);box.append(e)}
+  const want=(isCur?'c':'')+(isCur&&ph!='reveal'?'h':'');
+  if(fresh||e.dataset.f!==want){const flip=!fresh&&want=='c'&&!still;e.dataset.f=want;if(flip)e.firstChild.animate([{transform:'perspective(900px) rotateY(-92deg)'},{transform:'perspective(900px) rotateY(9deg)',offset:.68},{transform:'perspective(900px) rotateY(0deg)'}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)'});face(e,id,isCur,G)}
+  const won=isCur&&ph=='reveal';
+  e.className='pc'+(z==G.n&&!isCur?' last':'')+(isCur?' cur':'')+(isCur&&!won?' myst '+card(id).c:'')+(won?(S.res.ok?' good':S.res.st!=null?' stolen':' bad')+' still':isCur&&ph!='deal'?' still locked':'');
+  e.style.width=w+'px';e.style.height=h+'px';if(isCur)e.style.setProperty('--mw',w+'px');dress(e,id,isCur,G);
+  if(drag&&isCur){e.classList.add('drag');e.style.zIndex=99}else{e.style.zIndex=z;e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${isCur?0:lean(id)}deg)`}
+  if(isCur){e.tabIndex=ph=='deal'&&canPlay()?0:-1;e.setAttribute('role','slider');e.setAttribute('aria-orientation',F?'horizontal':'vertical');e.setAttribute('aria-label',(won?card(id).n:MYST[card(id).c])+', place in the timeline');e.setAttribute('aria-valuemin',0);e.setAttribute('aria-valuemax',G.n);e.setAttribute('aria-valuenow',G.at);e.setAttribute('aria-valuetext',between(G.at));
+   words(e.querySelector('.t'),ph=='deal'?(canPlay()?'Slide me':''):ph=='steal'?'Locked':S.res.ok?'Keeps it':S.res.st!=null?'Stolen':'Burned')}
+  else['tabindex','role','aria-label','aria-orientation','aria-valuemin','aria-valuemax','aria-valuenow','aria-valuetext'].forEach(a=>e.removeAttribute(a));
+  if(fresh&&!isCur&&!still)e.animate([{translate:F?'0 2.500rem':'0 3rem',opacity:0},{translate:'0 0',opacity:1}],{duration:340,delay:Math.min(z,8)*28,fill:'backwards',easing:'cubic-bezier(.2,1,.4,1)'})};
+ const o=.1*G.R;
+ L.forEach((id,i)=>F?put(id,G.off(i),G.H-G.h,G.w,G.h,i+1,false):put(id,G.pad,G.off(i),G.w,i==G.n-1?step+.3*G.R:G.h,i+1,false));
+ if(cur!=null)F?put(cur,G.cur,0,size,G.H,45,true):put(cur,.1*G.R,G.cur-o,G.W-.2*G.R,size-.08*G.R,45,true);
+ chips(G);if(F)snug(box,'.tag',.8)}
+const between=p=>{const L=line();return!L.length?'first card':p==0?'before '+card(L[0]).y:p==L.length?'after '+card(L[p-1]).y:`between ${card(L[p-1]).y} and ${card(L[p]).y}`};
+// the spots where rivals can stake a chip
+function chips(G){const box=$('line'),ph=phase();box.querySelectorAll('.slot,.peg').forEach(e=>e.remove());box.classList.remove('armed');if(ph!='steal'&&ph!='reveal')return;
+ const pad=role=='pad',can=rivals(),who=ph!='steal'||veiled()?null:pad?(can.includes(me)?me:null):stealFor;box.classList.toggle('armed',who!=null);
+ for(let p=0;p<=G.n;p++){const owner=Object.keys(S.bets).find(i=>S.bets[i]===p);if(p==S.pos&&ph=='steal')continue;if(owner==null&&(ph!='steal'||veiled()||(who==null&&(pad||!can.length))))continue;
+  const b=document.createElement('button'),i=owner??who,at=G.F?lim(1.5*G.R,G.gap(p),G.W-1.5*G.R):lim(.25*G.R,G.gap(p),Math.max(G.H-.15*G.R,1.9*G.R));b.style[G.F?'left':'top']=at+'px';b.style.setProperty('--pitch',G.step+'px');b.dataset.p=p;
+  if(owner==null&&who==null){b.className='peg';b.tabIndex=-1;b.setAttribute('aria-hidden','true');b.innerHTML='<span class="hole"></span>';b.onclick=()=>{if(can.length==1){stealFor=can[0];snap();render()}else toast('Who’s challenging? Pick a team first.')};box.append(b);continue}
+  const won=ph=='reveal'&&S.res.st==owner;if(won&&G.F)b.style.left=G.cur+G.size-.3*G.R+'px';b.className='slot'+(owner!=null?' down':'')+(ph=='reveal'?(won?' won':' lost'):'');b.style.setProperty('--c',COL[i]);b.dataset.team=owner??'';
+  const tag=owner!=null?S.teams[owner].name+'’s chip':'Chip here';b.innerHTML=`<span class="tag">${esc(owner!=null?S.teams[owner].name:tag)}</span><span class="hole">${owner!=null?chip(+owner):SUIT[i]}</span>`;b.setAttribute('aria-label',tag+', '+between(p));b.disabled=owner!=null;b.onclick=()=>{snap();act({t:'bet',i:who,p})};box.append(b)}}
+
+/* ---------- screens ---------- */
+// long names: a little smaller before they are cut short
+const snug=(box,q,min)=>{const E=[...box.querySelectorAll(q)];E.forEach(e=>e.style.fontSize='');const k=Math.min(1,...E.map(e=>e.clientWidth&&e.scrollWidth>e.clientWidth?e.clientWidth/e.scrollWidth*.985:1));if(k<1)E.forEach(e=>e.style.fontSize=Math.max(min,k)+'em')};
+// a row of keys that keeps its elements (and the keyboard focus) while nothing but its state changes
+function keys(box,A){const sig=A.map(a=>a.cl+a.html+(a.label||'')).join('|');box._a=A;if(box._s!==sig){box._s=sig;box.replaceChildren(...A.map((a,i)=>{const b=document.createElement('button');b.className='key '+a.cl;b.innerHTML=a.html;if(a.label)b.setAttribute('aria-label',a.label);b.onclick=()=>box._a[i].fn();return b}))}[...box.children].forEach((b,i)=>{b.disabled=!!A[i].dis;if(A[i].on!=null)b.setAttribute('aria-pressed',A[i].on)})}
+function bar(pad){const t0=seats(),one=t0.length<2,order=pad?[me,...t0.map((t,i)=>i).filter(i=>i!==me)]:t0.map((t,i)=>i);$('bar').className='n'+t0.length;const top=S.phase=='over'?t0.findIndex(t=>t.cards.length==best()):S.turn,wideOne=pad?me:top;
+ if(paint($('bar'),order.map(i=>{const t=t0[i],on=S.phase=='over'?t.cards.length==best():i==S.turn;return`<div class="sc${on?' on':''}${pad&&i===me?' mine':''}${t0.length>3&&i!==wideOne?' sm':''}" data-team="${i}" style="--c:${COL[i]}" role="group" aria-label="${esc(t.name)}: ${t.cards.length} of ${S.target} cards, ${plural(t.chips,'chip')}${on&&!one&&S.phase!='over'?', playing now':''}">${chip(i)}<span class="nm">${esc(t.name)}</span><b class="ct">${t.cards.length}<small>/${S.target}</small></b><span class="ch"><i></i>${t.chips}<small>&nbsp;chip${t.chips==1?'':'s'}</small></span></div>`}).join('')))snug($('bar'),'.nm',.8);
+ $('tools').hidden=pad;if(!pad)paint($('tools'),`<button class="key tool" id="quit" aria-label="Lobby">${cap('Lobby',IC.door)}</button><i></i><button class="key tool" id="mu" aria-label="${Sound.muted?'Sound on':'Mute'}">${cap(Sound.muted?'Sound on':'Mute',Sound.muted?IC.mute:IC.sound)}</button>${document.fullscreenEnabled?`<button class="key tool" id="fs" aria-label="Full screen">${cap('Full screen',IC.full)}</button>`:''}`)}
+$('tools').onclick=e=>{const id=e.target.closest('button')?.id;if(id=='mu'){Sound.mute(!Sound.muted);render()}if(id=='fs')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Full screen isn’t available here'));if(id=='quit')S.phase=='over'?toLobby():$('leave').showModal()};
+// the four treasures
+const treasure=c=>`<span class="em ${c}"><img src="art/emblem-${PIC[c]}.webp" alt="" draggable="false" onload="this.parentNode.classList.add('on')" onerror="this.remove()"></span>`;
+function pick(open){$('cats').hidden=!open;if(!open)return;
+ paint($('cats'),Object.keys(CATS).map(c=>`<button class="niche ${c}" data-c="${c}" ${left(c).length?'':'disabled'}><span class="glass">${treasure(c)}</span><b>${CATS[c]}</b>${left(c).length?'':'<small>All played</small>'}</button>`).join('')+`<button class="niche x dc" data-c="x"><span class="glass">${treasure('x')}</span><b>Dealer’s choice</b><small>+1 chip if right</small></button>`)}
+$('cats').onclick=e=>{const b=e.target.closest('button[data-c]');if(b&&!b.disabled){snap();act({t:'cat',c:b.dataset.c})}};
+// a team's cards laid out to look at, not to touch
+const rack=(i,title)=>{const L=[...seats()[i].cards].sort((a,b)=>card(a).y-card(b).y||a-b);return`<p>${title}</p><ol style="--n:${L.length}">${L.map(id=>`<li><b>${card(id).y}</b><span>${esc(card(id).n)}</span><i class="sg ${card(id).c}">${ICON[card(id).c]}</i></li>`).join('')}</ol>`};
+// on a phone: your chips in the padded rail. When the challenge is on, pick one up and drop it on a gap (or just tap the gap)
+function purse(open,duel){const B=$('purse');B.hidden=!open;if(!open)return;const n=seats()[me].chips,down=S.bets[me]!=null,lit=duel&&n>0&&!down;B.className=lit?'lit':'';
+ paint(B,`<div class="slots" aria-hidden="true">${Array.from({length:lim(3,n,6)},(_,i)=>`<i>${i<n?chip(me):''}</i>`).join('')}</div><p>${lit?'Drag a chip to a gap, or tap one':n?plural(n,'chip')+(down?' left':''):'No chips left'}</p>`)}
+$('purse').addEventListener('pointerdown',e=>{if(!$('purse').classList.contains('lit'))return;const from=[...$('purse').querySelectorAll('.tok')].pop(),R=rem();if(!from||e.clientY<$('purse').getBoundingClientRect().top)return;e.preventDefault();$('purse').setPointerCapture(e.pointerId);
+ const c=document.createElement('div'),q=from.getBoundingClientRect(),x0=q.left+q.width/2,y0=q.top+q.height/2;c.id='fly';c.innerHTML=chip(me);document.body.append(c);from.style.opacity=0;Sound.play('lift');let near=null;
+ const at=(x,y)=>{c.style.transform=`translate(${x}px,${y}px)`},to=ev=>{at(ev.clientX,ev.clientY-1.5*R);let d=4.5*R,b=null;document.querySelectorAll('#line .slot:not(:disabled)').forEach(o=>{const z=o.querySelector('.hole').getBoundingClientRect(),h=Math.abs(z.top+z.height/2-ev.clientY+1.5*R);if(h<d){d=h;b=o}});if(ev.clientY>$('purse').getBoundingClientRect().top)b=null;if(b!==near){near?.classList.remove('near');b?.classList.add('near');near=b;if(b)snap()}};
+ const end=ok=>{$('purse').onpointermove=$('purse').onpointerup=$('purse').onpointercancel=null;const z=ok&&near?.isConnected?near:null;near?.classList.remove('near');const g=z?z.querySelector('.hole').getBoundingClientRect():q,gone=()=>{c.remove();from.style.opacity=''};
+  if(z)act({t:'bet',i:me,p:+z.dataset.p});if(still)gone();else c.animate([{transform:c.style.transform},{transform:`translate(${g.left+g.width/2}px,${g.top+g.height/2}px)`}],{duration:z?130:240,easing:z?'cubic-bezier(.5,0,1,.6)':'cubic-bezier(.22,1.14,.36,1)'}).onfinish=gone};
+ at(x0,y0);$('purse').onpointermove=to;$('purse').onpointerup=()=>end(true);$('purse').onpointercancel=()=>end(false)});
+function ending(pad){const b=best(),win=S.teams.map((t,i)=>i).filter(i=>S.teams[i].cards.length==b),order=S.teams.map((t,i)=>i).sort((x,y)=>S.teams[y].cards.length-S.teams[x].cards.length||S.teams[y].chips-S.teams[x].chips);
+ paint($('over'),`<div class="prize">${Stage.has?.('prize.webp')?`<img src="art/prize.webp" alt="" onload="this.parentNode.classList.add('on')" onerror="this.remove()">`:''}<span class="cushion"></span><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="url(#br)" stroke="#4a2a14" stroke-width="1">${HAND}</g><circle cx="50" cy="84" r="3.500" fill="#2a1020"/></svg></div><p class="speech">${S.teams.length<2&&b<S.target?'The dealer tips his halo.':win.length>1?'The clock has one missing hand. You’ll have to share it.':'The clock never had a hand. Now it’s '+(pad?(win.includes(me)?'yours.':'theirs.'):S.teams.length<2?'yours.':'theirs.')}</p>`+(win.length==1?`<ol class="fin" aria-label="The winning timeline" style="--n:${b}">${[...S.teams[win[0]].cards].sort((x,y)=>card(x).y-card(y).y).map(id=>`<li>${card(id).y}</li>`).join('')}</ol>`:'')+(S.teams.length>1?`<ol class="stand n${order.length}">${order.map(i=>`<li class="${win.includes(i)?'win':''}" style="--c:${COL[i]}">${chip(i)}<span class="nm">${esc(S.teams[i].name)}</span><span class="yrs">${[...S.teams[i].cards].sort((x,y)=>card(x).y-card(y).y).map(id=>`<i>${card(id).y}</i>`).join('')}</span><b>${S.teams[i].cards.length}</b></li>`).join('')}</ol>`:''));return win}
 function render(){
- if(S.phase=='lobby'){$('game').hidden=true;seen=shown='';Stage.update({phase:'lobby',teams:S.teams,pad:role=='pad'});role=='pad'?joinView():lobbyView();return}
- $('lobby').hidden=true;$('join').hidden=true;const G=$('game');G.hidden=false;const pad=role=='pad';
- const ph=phase(),hush=veiled(),has=S.cur!=null;G.className=(has?'deal ':'')+(pad?'pad':'');
- $('bar').innerHTML=seats().map((t,i)=>`<span class="sc ${i==S.turn?'on':''}" style="--c:${COL[i]}"><i></i>${esc(t.name)}<b>${t.cards.length}/${S.target}</b><small>${t.chips} chip${t.chips==1?'':'s'}</small></span>`).join('')+(pad?'':`<button class="q" id="mu">${Sound.muted?'Sound on':'Mute'}</button>${document.fullscreenEnabled?'<button class="q" id="fs">Full screen</button>':''}<button class="q" id="quit">Lobby</button>`);
- if(!pad){$('mu').onclick=()=>{Sound.mute(!Sound.muted);render()};if($('fs'))$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Full screen isn’t available here'));$('quit').onclick=()=>S.phase=='over'?toLobby():$('leave').showModal()}
- const nm=T().name,k=has?card(S.cur):null;let say='';
- if(ph=='pick')say=pad&&me===S.turn||S.teams.length<2?'Your turn. Pick a category':`${nm}, pick a category`;
- if(ph=='deal')say=pad&&me!==S.turn?`${nm} is thinking`:'When did it come out?';
- if(ph=='steal')say=pad&&me!==S.turn?(S.bets[me]!=null?'Your chip is down':S.teams[me].chips?'Think they’re wrong?':'You’re out of chips'):'Any challengers?';
- if(hush)say='';if(ph=='reveal')say=S.res.ok?`${k.y}! ${S.teams.length<2?'You keep':nm+' keeps'} it`:S.res.st!=null?`${k.y}! ${S.teams[S.res.st].name} steals it`:`${k.y}! The card burns`;
- if(ph=='over'){const b=Math.max(...S.teams.map(t=>t.cards.length)),w=S.teams.filter(t=>t.cards.length==b).map(t=>t.name);say=S.teams.length<2?(b>=S.target?`You filled your timeline in ${S.used.length-1} tries`:'That’s the whole deck'):w.join(' and ')+(w.length>1?' tie!':' wins the table!')}
- $('say').textContent=pad?'':say;$('padsay').hidden=!pad;$('padsay').textContent=say;
- $('cats').hidden=!(ph=='pick'&&canPlay());$('line').hidden=ph=='over'||(ph=='pick'&&!pad&&innerHeight<700&&innerWidth<900);$('whose').textContent=`${S.teams.length<2?'Your':nm+'’s'} timeline, latest at the bottom`;$('ends').hidden=$('line').hidden;
- if(!$('cats').hidden){$('cats').innerHTML=Object.keys(CATS).map(c=>`<button data-c="${c}" ${left(c).length?'':'disabled'}>${ICON[c]}${CATS[c]}</button>`).join('')+'<button class="dc" data-c="x">Dealer’s choice<small>+1 chip if right</small></button>';$('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{snap();act({t:'cat',c:b.dataset.c})})}
- const A=[],add=(txt,fn,cl='',dis=false)=>A.push({txt,fn,cl,dis});
+ if(S.phase=='lobby'){$('game').hidden=true;seen=shown='';document.title='The Time Table';Stage.update({phase:'lobby',teams:S.teams,pad:role=='pad'});role=='pad'?joinView():lobbyView();if(!inLobby){inLobby=true;Moments.enter?.('lobby',{S,pad:role=='pad'})}return}
+ inLobby=false;$('lobby').hidden=true;$('join').hidden=true;const G=$('game');G.hidden=false;const pad=role=='pad',ph=phase(),hush=veiled(),has=S.cur!=null,solo=S.teams.length<2,my=pad&&me===S.turn;
+ G.className=(hush&&solo?'deal':ph)+(pad?' pad':'')+(hush?' hush':'')+(solo?' solo':'')+(my?' my':'');G.style.setProperty('--me',COL[pad?me:S.turn]);bar(pad);
+ const nm=T().name,k=has?card(S.cur):null,can=rivals(),bets=Object.keys(S.bets).length,claims=bets>2?`${bets} chips are down.`:Object.keys(S.bets).map(i=>`${S.teams[i].name} says ${between(S.bets[i])}.`).join(' ');let say='',sub='';
+ if(ph=='pick'){say=my||solo?'Your turn. Pick a category':pad?`${nm} is picking a category`:`${nm}, pick a category`}
+ if(ph=='deal'){say=pad&&!my?`${nm} is thinking`:'When did it come out?';sub=pad&&!my?(S.teams[me].chips?'Get a chip ready.':''):S.spin<S.teams.length&&line().length<2?`Play the clip, then slide the card before or after ${line().length?card(line()[0]).y:'the others'}.`:''}
+ if(ph=='steal'&&!hush){
+  if(pad&&!my){const down=S.bets[me]!=null;say=down?'Your chip is down':S.teams[me].chips?'Think they’re wrong?':'You’re out of chips';sub=down?'Right spot, and the card is yours.':S.teams[me].chips?'Put a chip where it really goes. Get it right and you steal the card.':'Win one with dealer’s choice.'}
+  else if(!pad&&stealFor!=null){say=`${S.teams[stealFor].name}, where does it go?`;sub='Tap a gap to stake your chip. It costs one.'}
+  else{say='Any challengers?';sub=my?(bets?claims:'Reveal it when everyone’s ready.'):bets?claims+(can.length?' Anyone else?':''):can.length?`Think ${nm} has it wrong? Stake a chip on the right spot and steal the card.`:'Nobody has a chip to challenge with.'}}
+ if(hush)say='Eyes on the big screen';
+ if(ph=='reveal'){const r=S.res;say=r.ok?(my||solo?'You keep it':nm+' keeps it'):r.st!=null?(pad&&r.st===me?'You steal it':S.teams[r.st].name+' steals it'):'The card burns';sub=r.ok?(S.dc?'Dealer’s choice pays a chip.':''):r.st!=null?'Right spot. One chip well spent.':solo?'Wrong spot. Slide on.':bets?'Nobody had the right spot.':'Wrong spot, and nobody called it.'}
+ if(ph=='over'){const w=ending(pad),b=best(),names=w.map(i=>S.teams[i].name);say=solo?(b>=S.target?`You filled your timeline in ${S.used.length-1} tries`:'That’s the whole deck'):pad&&w.length==1&&w[0]===me?'You win the table!':names.join(' and ')+(w.length>1?' tie!':' wins the table!')}
+ // while the answer is on its way the desk is frozen: words and keys stay where they are, unseen, so nothing moves and nothing is given away
+ if(hush&&!$('ask').style.minHeight)$('ask').style.minHeight=$('ask').offsetHeight+'px';if(!hush)$('ask').style.minHeight='';
+ if(!hush||pad){paint($('say'),ph=='reveal'?`<b class="yr">${k.y}!</b> <span>${esc(say)}</span>`:esc(say));words($('sub'),sub);$('sub').hidden=!sub;$('ask').hidden=!say&&!sub}
+ document.title=(ph=='over'?'':solo||my?'Your turn · ':nm+'’s turn · ')+'The Time Table';
+ pick(ph=='pick'&&canPlay());$('over').hidden=ph!='over';if(ph=='over')snug($('over'),'.nm',.8);$('tray').hidden=ph=='over'||ph=='pick';words($('whose'),(solo||my?'Your':nm+'’s')+' timeline');
+ const wait=ph=='pick';$('rack').hidden=!wait;if(wait){const i=pad?me:S.turn;$('rack').className=(pad&&!my?'full':'')+(seats()[i].cards.length>7?' many':'');paint($('rack'),rack(i,pad||solo?'Your timeline':esc(nm)+'’s timeline'))}
+ const A=[],add=(html,fn,cl='',o={})=>A.push({html,fn,cl,...o}),F=flat(),clip=()=>act({t:'play'}),move=d=>()=>{snap();act({t:'pos',p:lim(0,S.pos+d,line().length)})};
  if(canPlay()&&!hush){
-  if(ph=='deal'){add('Play the clip',()=>act({t:'play'}),'play');add('↑',()=>act({t:'pos',p:Math.max(0,S.pos-1)}),'q');add('↓',()=>act({t:'pos',p:Math.min(line().length,S.pos+1)}),'q');add('Swap · 1 chip',()=>act({t:'swap'}),'q',T().chips<1||!left(S.cat).length);add(S.teams.length<2?'Lock and reveal':'Lock it in',()=>act({t:'lock'}),'hot')}
-  if(ph=='steal'){if(!pad)S.teams.forEach((t,i)=>{if(i!=S.turn&&t.chips>0&&S.bets[i]==null)add(t.name+' challenges',()=>{stealFor=stealFor==i?null:i;render()},stealFor==i?'':'q')});add('Play the clip',()=>act({t:'play'}),'q play');add('Reveal the year',()=>act({t:'show'}),'hot')}
-  if(ph=='reveal'){add('Play the clip',()=>act({t:'play'}),'q play');add(Math.max(...S.teams.map(t=>t.cards.length))>=S.target?'See the result':S.teams.length<2?'Next card':'Next team','','hot');A[A.length-1].fn=()=>act({t:'next'})}}
- if(ph=='over'&&!pad)add('Play again',()=>{S.phase='lobby';sync()},'hot');
- $('acts').replaceChildren(...A.map(a=>{const b=document.createElement('button');b.textContent=a.txt;b.className=a.cl;if(/play/.test(a.cl))b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.500v17a1 1 0 0 0 1.500.900l14-8.500a1 1 0 0 0 0-1.800l-14-8.500A1 1 0 0 0 6 3.500z"/></svg>');b.disabled=a.dis;b.onclick=a.fn;if(a.txt=='↑')b.ariaLabel='Move earlier';if(a.txt=='↓')b.ariaLabel='Move later';return b}));
- if(!$('line').hidden)layout();else{els.forEach(e=>e.remove());els.clear()}
+  if(ph=='deal'){add(cap('Play the clip',IC.play),clip,'play');add(cap('',F?IC.left:IC.up),move(-1),'sq',{label:'Move earlier'});add(cap('',F?IC.right:IC.down),move(1),'sq',{label:'Move later'});add(cap('Swap · 1 chip'),()=>{snap();act({t:'swap'})},'swap',{dis:T().chips<1||!left(S.cat).length});add(cap(solo?'Reveal it':'Lock it in'),()=>act({t:'lock'}),'hot chrome')}
+  if(ph=='steal'){add(cap('Play the clip',IC.play),clip,'clip');add(cap('Reveal the year'),()=>act({t:'show'}),'hot play')}
+  if(ph=='reveal'){add(cap('Play the clip',IC.play),clip,'clip');add(cap(best()>=S.target?'See the result':solo?'Next card':'Next team'),()=>act({t:'next'}),'hot play')}}
+ if(ph=='over'&&!pad)add(cap('Play again'),()=>{S.phase='lobby';sync()},'hot play');
+ if(!hush){const R=ph=='steal'&&!pad?can:[];$('dare').hidden=!R.length;$('dare').className='n'+R.length;keys($('dare'),R.map(i=>({label:S.teams[i].name+' challenges',html:cap(`<b>${esc(S.teams[i].name)}</b>${R.length>3?'':' <i>challenges</i>'}`,chip(i)),cl:'rival'+(stealFor==i?' armed':''),on:stealFor==i,fn:()=>{stealFor=stealFor==i?null:i;snap();render()}})));snug($('dare'),'.cap b',.76);
+ keys($('acts'),A);$('acts').hidden=!A.length}
+ purse(pad&&!my&&ph!='over',ph=='steal'&&!hush);
+ if(!$('tray').hidden)layout();else{els.forEach(e=>e.remove());els.clear();$('line').querySelectorAll('.slot,.peg').forEach(e=>e.remove())}
  Stage.update({phase:ph,hush,cat:has?card(S.cur).c:null,teams:seats(),turn:S.turn,spin:S.spin,target:S.target,res:ph=='reveal'?S.res:null,year:ph=='reveal'?card(S.cur).y:null,pad});
+ if(keyed&&(document.activeElement==document.body||!document.activeElement))($('game').querySelector(ph=='pick'?'#cats button':ph=='deal'?'.pc.cur':'#acts .hot'))?.focus({preventScroll:true});   // keyboard players never lose their place
  const k2=key();if(k2!==seen){seen=k2;const ctx={S,pad,card:has?card(S.cur):null,line:$('line'),el:els.get(S.cur)||null};
   if(S.phase=='reveal'){let done=0;const out=()=>{if(done++||key()!==k2)return;shown=k2;render();Moments.outcome(ctx)};setTimeout(out,Moments.REVEAL_LIMIT);Moments.reveal(ctx).then(out,out)}
   else{if(S.phase=='pick')closeVideo();Moments.enter(S.phase,ctx)}}
 }
-/* ---------- drag ---------- */
-$('line').addEventListener('pointerdown',e=>{const c=e.target.closest('.pc.cur');if(!c||S.phase!='deal'||!canPlay())return;e.preventDefault();c.setPointerCapture(e.pointerId);const st=$('line')._st;drag={y0:e.clientY,x0:e.clientX,b:S.pos*st,ly:e.clientY,el:c};c.style.transform=`translateY(${drag.b}px) scale(1.04) rotate(-1.500deg)`;Sound.play('lift');layout()});
-$('line').addEventListener('pointermove',e=>{if(!drag)return;const st=$('line')._st,n=line().length,y=Math.max(-20,Math.min(n*st+30,drag.b+e.clientY-drag.y0)),x=(e.clientX-drag.x0)*.35,v=Math.max(-7,Math.min(7,(e.clientY-drag.ly)*.6));drag.ly=e.clientY;drag.el.style.transform=`translate(${x}px,${y}px) scale(1.04) rotate(${v+x*.03}deg)`;const p=Math.max(0,Math.min(n,Math.round(y/st)));if(p!==S.pos){snap();if(role=='pad')act({t:'pos',p});else{S.pos=p;conns.forEach(c=>c.open&&c.send({S}));layout()}}});
-const drop=()=>{if(!drag)return;drag=null;snap();layout();if(role!='pad')sync()};
-$('line').addEventListener('pointerup',drop);$('line').addEventListener('pointercancel',drop);
-$('line').addEventListener('keydown',e=>{const d={ArrowUp:-1,ArrowDown:1}[e.key];if(d&&S.phase=='deal'&&canPlay()){e.preventDefault();snap();act({t:'pos',p:Math.max(0,Math.min(line().length,S.pos+d))});els.get(S.cur)?.focus()}});
-const ro=new ResizeObserver(()=>{if(!$('line').hidden&&S.phase!='lobby'&&!drag)layout()});ro.observe($('line'));
+addEventListener('keydown',()=>keyed=true,true);addEventListener('pointerdown',()=>keyed=false,true);
 
-/* ---------- the visor screen ---------- */
-let vt;function closeVideo(){clearTimeout(vt);const m=$('tv').querySelector('video');if(m){m.onerror=null;m.pause();m.removeAttribute('src');m.load()}$('tv').hidden=true;$('tv').innerHTML='';$('tv').className='';Sound.duck(false);Stage.clip(false)}
-function openVideo(){const k=card(S.cur),tv=$('tv'),open=S.phase!='reveal',url='https://www.youtube.com/watch?v='+k.v,R=Stage.visorRect();closeVideo();
- const full=!k.a?url:k.a.includes('/')?'https://archive.org/download/'+k.a:'https://archive.org/embed/'+k.a+'?autoplay=1';
- const yt=HOSTED?`<button id="alt" class="q">Won’t play?</button>`
- :`<a class="btn hot" style="min-height:64px;font-size:21px;padding:0 28px" href="${full}" target="_blank" rel="noopener">Watch the clip</a><a class="btn q" href="${url}" target="_blank" rel="noopener">Won’t play? Try YouTube</a>`;
+/* ---------- sliding the card: it has weight, so it follows your hand rather than sticking to it ---------- */
+const place=()=>{const d=drag,G=$('line')._G;d.at+=(d.to-d.at)*.42;d.side+=(d.sideTo-d.side)*.3;d.v+=((d.to-d.at)-d.v)*.3;const tilt=lim(-5,d.v*(G.F?.09:.12),5);d.el.style.transform=G.F?`translate(${d.at.toFixed(1)}px,${(d.side-.5*G.R).toFixed(1)}px) scale(1.035) rotate(${tilt.toFixed(2)}deg)`:`translate(${(d.side+.1*G.R).toFixed(1)}px,${(d.at-.1*G.R).toFixed(1)}px) scale(1.025) rotate(${tilt.toFixed(2)}deg)`;d.raf=requestAnimationFrame(place)};
+$('line').addEventListener('pointerdown',e=>{const c=e.target.closest('.pc.cur');if(!c||S.phase!='deal'||!canPlay()||drag)return;e.preventDefault();c.focus({preventScroll:true});c.setPointerCapture(e.pointerId);const G=geo(),o=G.cur;drag={p0:G.F?e.clientX:e.clientY,s0:G.F?e.clientY:e.clientX,o,at:o,to:o,side:0,sideTo:0,v:0,el:c};Sound.play('lift');try{navigator.vibrate?.(12)}catch{}layout();place()});
+$('line').addEventListener('pointermove',e=>{if(!drag)return;const G=geo(),n=G.n,o=G.F?G.off(0)-(S.pos==0?G.size+G.air:0):0,a=G.F?e.clientX:e.clientY,s=G.F?e.clientY:e.clientX;drag.to=lim(o-.8*G.R,drag.o+a-drag.p0,o+n*G.step+.8*G.R);drag.sideTo=lim(-1.6*G.R,(s-drag.s0)*.25,G.F?.2*G.R:1.6*G.R);
+ const p=lim(0,Math.round((drag.to-o)/G.step),n);if(p!==S.pos){snap();if(role=='pad')act({t:'pos',p});else{S.pos=p;conns.forEach(c=>c.open&&c.send({S}));layout()}}});
+const drop=()=>{if(!drag)return;cancelAnimationFrame(drag.raf);drag=null;Sound.play('slide');layout();if(role!='pad')sync()};
+$('line').addEventListener('pointerup',drop);$('line').addEventListener('pointercancel',drop);
+$('line').addEventListener('keydown',e=>{const d={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];if(d&&S.phase=='deal'&&canPlay()){e.preventDefault();snap();act({t:'pos',p:lim(0,S.pos+d,line().length)});els.get(S.cur)?.focus()}});
+const relay=()=>{if(!$('tray').hidden&&S.phase!='lobby'&&!drag)layout()};new ResizeObserver(relay).observe($('line'));
+bigMQ.addEventListener('change',()=>{if(S.phase!='lobby')render()});document.fonts?.ready.then(()=>{wide.clear();if(S.phase!='lobby'){$('bar')._h=$('dare')._s=null;if(!drag&&!veiled())render()}else if(role=='pad')joinView()});
+
+/* ---------- the clip: grows out of Sterling's visor into the house screen ---------- */
+let vt,back=null;const tvAt=()=>{const R=Stage.visorRect()||{},q=$('tv').querySelector('.screen').getBoundingClientRect(),W=innerWidth,H=innerHeight,w=R.width>4?R.width:W*.2,h=R.width>4?R.height:W*.07,cx=R.width>4?R.left+w/2:W/2,cy=R.width>4?R.top+h/2:H*.3,s=w/q.width,qx=q.left+q.width/2,qy=q.top+q.height/2;
+ return{transform:`translate(${cx-qx*s}px,${cy-qy*s}px) scale(${s})`,clipPath:`inset(${qy-h/s/2}px ${W-qx-w/s/2}px ${H-qy-h/s/2}px ${qx-w/s/2}px round ${h/s*.42}px)`}};
+function closeVideo(){clearTimeout(vt);const tv=$('tv'),was=!tv.hidden,m=tv.querySelector('video');if(m){m.onerror=null;m.pause();m.removeAttribute('src');m.load()}
+ if(was&&!still&&tv.classList.contains('full')){const g=document.createElement('div'),at=tvAt();g.id='tvgone';document.body.append(g);g.animate([{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1},{...at,opacity:1,offset:.85},{...at,opacity:0}],{duration:360,easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>g.remove()}
+ tv.hidden=true;tv.innerHTML='';tv.className='';Sound.duck(false);Stage.clip(false);if(was&&back?.isConnected)back.focus({preventScroll:true});back=null}
+function openVideo(){const k=card(S.cur),tv=$('tv'),open=phase()!='reveal',url='https://www.youtube.com/watch?v='+k.v;closeVideo();back=document.activeElement;Stage.clip(true);
+ const full=!k.a?url:k.a.includes('/')?'https://archive.org/download/'+k.a:'https://archive.org/embed/'+k.a+'?autoplay=1',title=open?MYST[k.c]:esc(k.n)+', '+k.y;
  const warn=open&&(k.sp||k.s)?`<p class="warn">${k.sp?'Spoiler: this clip’s web address gives away the year. '+(S.teams.length<2?'Look at the video, not the address bar.':'Have a rival open it and cover the address bar.'):'Spoiler: the YouTube page’s title gives away the year. Use it only if the clip won’t play.'}</p>`:'';
- tv.innerHTML=HOSTED?`<div class="vid"></div><div class="foot">${yt}<button id="tvx">Back to the table</button></div>`
- :`<div class="scan"></div><div class="msg"><div class="big">${open?'Mystery clip':esc(k.n)}</div><p style="max-width:34ch;margin:0">${open?'It opens as just the video. No sound? Tap the speaker. Then come back to place your card.':'It opens as just the video.'}</p>${warn}${yt}<button id="tvx" class="q">Back to the table</button></div>`;
- Object.assign(tv.style,{left:R.left+'px',top:R.top+'px',width:R.width+'px',height:R.height+'px',borderRadius:R.height*.36+'px'});tv.hidden=false;Sound.play('visor');Sound.duck(true);Stage.clip(true);$('tvx').onclick=closeVideo;if(HOSTED)k.m?playFile(k,url):playYT(k,url);
- vt=setTimeout(()=>{tv.classList.add('full');Object.assign(tv.style,{left:0,top:0,width:'100%',height:'100%',borderRadius:0})},still?0:HOSTED?1900:750)}
+ tv.innerHTML=(HOSTED?`<div class="screen"><div class="vid"></div></div><div class="foot"><p class="ttl">${title}</p><button id="alt" class="key">${cap('Won’t play?')}</button><button id="tvx" class="key chrome">${cap('Back to the table')}</button></div>`
+ :`<div class="screen"><div class="msg"><h2>${open?'Mystery clip':title}</h2><p>${open?'It opens as just the video. No sound? Tap the speaker. Then come back to place your card.':'It opens as just the video.'}</p>${warn}<a class="key play hot" href="${full}" target="_blank" rel="noopener">${cap('Watch the clip',IC.play)}</a><div class="row"><a class="key" href="${url}" target="_blank" rel="noopener">${cap('Won’t play? Try YouTube')}</a><button id="tvx" class="key">${cap('Back to the table')}</button></div></div></div>`)+'<i class="flash"></i>';
+ tv.className=k.c+(HOSTED?'':' ask');tv.hidden=false;Sound.play('visor');Sound.duck(true);$('tvx').onclick=closeVideo;if(HOSTED)k.m?playFile(k,url):playYT(k,url);
+ const wait=still?0:HOSTED?900:520,open2=()=>{tv.classList.add('full');$('tvx')?.focus({preventScroll:true})};
+ if(!still){const at=tvAt(),end={transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)'};tv.animate([at,at],{duration:wait});tv.animate([at,end],{duration:620,delay:wait,easing:'cubic-bezier(.6,0,.15,1)',fill:'backwards'})}
+ vt=setTimeout(open2,wait)}
 // hosted: the browser's own player first, YouTube when that fails
-function playFile(k,url){const box=$('tv').querySelector('.vid'),m=document.createElement('video'),note=(t,label,fn)=>{box.querySelector('.note')?.remove();const d=document.createElement('div');d.className='note';d.innerHTML=`<div class="big">${t}</div>`+(label?`<button class="hot">${label}</button>`:'');if(label)d.querySelector('button').onclick=fn;box.append(d)};
+function playFile(k,url){const box=$('tv').querySelector('.vid'),m=document.createElement('video'),note=(t,label,fn,sub='')=>{box.querySelector('.note')?.remove();const d=document.createElement('div');d.className='note'+(label?'':' load');d.innerHTML=`${label?'':'<span class="reel">'+IC.play+'</span>'}<h2>${t}</h2>${sub?`<p>${sub}</p>`:''}`+(label?`<button class="key play hot">${cap(label,IC.play)}</button>`:'');if(label)d.querySelector('button').onclick=fn;box.append(d)};
  m.controls=m.playsInline=m.autoplay=true;m.setAttribute('playsinline','');m.preload='auto';m.title='Clip';m.src='https://archive.org/download/'+k.m;box.replaceChildren(m);note('Loading the clip');
- m.onplaying=()=>box.querySelector('.note')?.remove();m.onerror=()=>note('This clip won’t load','Try YouTube',()=>playYT(k,url));
+ m.onplaying=()=>box.querySelector('.note')?.remove();m.onerror=()=>note('This clip won’t load','Try YouTube',()=>playYT(k,url),'YouTube has the same one.');
  $('alt').onclick=()=>playYT(k,url);
  m.play()?.catch(e=>{if(e.name=='NotAllowedError')note('Ready when you are','Start the clip',()=>m.play())})}
 function playYT(k,url){const box=$('tv').querySelector('.vid'),m=box.querySelector('video');if(m){m.onerror=null;m.pause();m.removeAttribute('src');m.load()}
  box.innerHTML=`<iframe title="Clip" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="https://www.youtube.com/embed/${k.v}?autoplay=1&playsinline=1&rel=0&controls=0&iv_load_policy=3"></iframe>`;
- const a=document.createElement('a');a.className='btn q';a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open in YouTube';$('alt').replaceWith(a)}
-addEventListener('keydown',e=>{if(e.key=='Escape')closeVideo()});
+ const a=document.createElement('a');a.className='key';a.href=url;a.target='_blank';a.rel='noopener';a.innerHTML=cap('Open in YouTube');$('alt')?.replaceWith(a);
+ if(k.s&&phase()!='reveal')$('tv').querySelector('.ttl').innerHTML='Careful: the YouTube page’s title gives away the year.'}
+addEventListener('keydown',e=>{if(e.key=='Escape')closeVideo();if(e.key=='Tab'&&!$('tv').hidden){const f=[...$('tv').querySelectorAll('button,a,video,iframe')],i=f.indexOf(document.activeElement);if(f.length&&(i<0||(e.shiftKey?i==0:i==f.length-1))){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}});
 
 /* ---------- lobby ---------- */
+const label=(id,html)=>$(id).innerHTML=html;
+label('start',cap('Deal me in'));label('solo',cap('Play solo'));label('resume',cap('Resume the last game'));label('addTeam',cap('Add a team',IC.plus));label('rulesB',cap('How it plays'));label('phones',cap('Use phones as controllers',IC.phone));$('codef').querySelector('button').innerHTML=cap('Join a table');label('stay',cap('Keep playing'));label('go',cap('Go to lobby'));label('rulesX',cap('Got it'));
+$('stay').onclick=()=>$('leave').close();$('go').onclick=()=>{$('leave').close();toLobby()};$('rulesB').onclick=()=>$('rules').showModal();$('rulesX').onclick=()=>$('rules').close();
+['leave','rules'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target==$(i))$(i).close()}));
 function lobbyView(){$('join').hidden=true;$('lobby').hidden=false;$('resume').hidden=!old;
- if(!$('teams').contains(document.activeElement)||$('teams').children.length!=S.teams.length){$('teams').innerHTML=S.teams.map((t,i)=>`<div class="tm" style="--c:${COL[i]}"><span class="dot"></span><input id="tm${i}" value="${esc(t.name)}" maxlength="18" aria-label="Team ${i+1} name"><button class="q" ${S.teams.length<2?'disabled':''} aria-label="Remove ${esc(t.name)}">✕</button></div>`).join('');
- [...$('teams').children].forEach((d,i)=>{d.querySelector('input').oninput=e=>{S.teams[i].name=e.target.value||'Team '+(i+1);conns.forEach(c=>c.open&&c.send({S}))};d.querySelector('button').onclick=()=>{S.teams.splice(i,1);sync()}})}
- $('addTeam').hidden=S.teams.length>5;$('target').innerHTML=[5,7,10].map(n=>`<button aria-pressed="${S.target==n}">${n}</button>`).join('');[...$('target').children].forEach((b,i)=>b.onclick=()=>{S.target=[5,7,10][i];sync()});
- $('phones').hidden=$('codef').hidden=!HOSTED||!!peer;$('modeNote').textContent=HOSTED?'Clips play right in the dealer’s visor.':'Clips open full screen from the Internet Archive. Pass one phone around the table, or play solo.'}
-$('addTeam').onclick=()=>{S.teams.push({name:'Team '+(S.teams.length+1),chips:3,cards:[]});sync()};
+ if(!$('teams').contains(document.activeElement)||$('teams').children.length!=S.teams.length){$('teams').innerHTML=S.teams.map((t,i)=>`<div class="tm" style="--c:${COL[i]}">${chip(i)}<input id="tm${i}" value="${esc(t.name)}" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Team ${i+1} name (${SUITNAME[i]})"><button ${S.teams.length<2?'disabled':''} aria-label="Remove ${esc(t.name)}">${IC.x}</button></div>`).join('');
+ [...$('teams').children].forEach((d,i)=>{const f=d.querySelector('input');f.oninput=e=>{S.teams[i].name=e.target.value||'Team '+(i+1);conns.forEach(c=>c.open&&c.send({S}))};f.onfocus=()=>{if(/^Team \d$/.test(f.value))f.select()};f.onkeydown=e=>{if(e.key=='Enter')f.blur()};d.querySelector('button').onclick=()=>{snap();S.teams.splice(i,1);sync()}})}
+ $('addTeam').hidden=S.teams.length>5;$('teams').className='n'+S.teams.length;keys($('target'),[5,7,10].map(n=>({html:cap(n),cl:'num'+(S.target==n?' sel':''),on:S.target==n,label:n+' cards to win',fn:()=>{snap();S.target=n;sync()}})));
+ $('phones').hidden=$('codef').hidden=!HOSTED||!!peer;$('room').hidden=!peer||!$('room')._h;words($('modeNote'),HOSTED?'':'Clips open full screen from the Internet Archive. Pass one phone around the table, or play solo.');$('modeNote').hidden=HOSTED}
+$('addTeam').onclick=()=>{snap();S.teams.push({name:'Team '+(S.teams.length+1),chips:3,cards:[]});sync()};
 $('solo').onclick=()=>{S.teams=[{name:'You',chips:3,cards:[]}];$('start').click()};
 $('start').onclick=()=>{old=null;S.used=[];S.turn=0;S.spin=0;S.cur=null;S.res=null;S.bets={};S.teams.forEach(t=>{t.chips=3;t.cards=[draw()]});S.phase='pick';seen=shown='';Sound.play('start');sync()};
 try{old=JSON.parse(localStorage.timeTable||'null')}catch{}
@@ -139,20 +222,21 @@ const cfg=()=>window.PEER_CFG||{},pid=c=>'the-time-table-'+c.toLowerCase();
 async function host(code){role='host';S.room=code||Array.from({length:4},()=>'BCDFGHJKLMNPQRSTVWXZ'[Math.random()*20|0]).join('');
  try{await Promise.all([lib(window.PEER_JS||CDN+'peerjs@1.5.4/dist/peerjs.min.js'),lib(window.QR_JS||CDN+'qrcode-generator@1.4.4/qrcode.js')])}catch{role='local';return toast('Couldn’t load phone linking. Check the internet connection.')}
  const go=()=>{peer=new Peer(pid(S.room),cfg());
-  peer.on('open',()=>{const u=location.href.split('#')[0]+'#'+S.room,q=qrcode(0,'M');q.addData(u);q.make();$('room').hidden=false;$('room').innerHTML=`<div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><div>Scan to join, or open this page and use code<div class="big">${S.room}</div><span id="pc">No phones yet</span></div>`;render()});
+  peer.on('open',()=>{const u=location.href.split('#')[0]+'#'+S.room,q=qrcode(0,'M');q.addData(u);q.make();$('room').hidden=false;paint($('room'),`<div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><div class="tx"><p>Scan to join, or open this page and use code</p><b>${S.room}</b><span id="pc">No phones yet</span></div>`);cnt();render()});
   peer.on('connection',c=>{c.on('open',()=>{conns.push(c);c.send({S});cnt()});c.on('data',a=>{if(!a||typeof a!='object')return;if(a.t=='hi'){c.team=a.team;return}if(a.t=='name'?S.teams[a.i]:Number.isInteger(c.team))apply(a,c.team??-1)});c.on('close',()=>{conns=conns.filter(x=>x!=c);cnt()})});
   peer.on('disconnected',()=>setTimeout(()=>peer&&!peer.destroyed&&peer.reconnect(),1500));
   peer.on('error',e=>{if(e.type=='unavailable-id'){peer.destroy();setTimeout(go,2500)}else if(e.type!='peer-unavailable')toast('Phone link trouble: '+e.type)})};go()}
 const cnt=()=>{if($('pc'))$('pc').textContent=conns.length?conns.length+(conns.length==1?' phone':' phones')+' connected':'No phones yet'};
-$('phones').onclick=()=>host();$('codef').onsubmit=e=>{e.preventDefault();const c=$('codei').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return toast('Room codes are four letters');location.hash=c;join(c)};
-function joinView(){$('lobby').hidden=true;const j=$('join');j.hidden=false;
- if(me!=null&&S.teams[me]){if(j.contains(document.activeElement)&&document.activeElement.id=='jn')return;j.innerHTML=`<h1 style="font-size:42px;color:${COL[me]}">You’re in</h1><p>Name your team, then watch the big screen.</p><input id="jn" maxlength="18" aria-label="Team name" value="${esc(S.teams[me].name)}"><button class="q" id="sw" style="--c:#ffffff1c">Switch teams</button>`;$('jn').onchange=e=>act({t:'name',i:me,v:e.target.value});$('sw').onclick=()=>{me=null;joinView()};return}
- j.innerHTML=`<h1 style="font-size:42px;color:var(--brass)">Pick your team</h1><p>${up?.open?'Several phones can share one team.':'Finding the table…'}</p>`+(up?.open?S.teams.map((t,i)=>`<button style="--c:${COL[i]}">${esc(t.name)}</button>`).join(''):'');j.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{me=i;try{sessionStorage.tt=S.room+i}catch{}up.send({t:'hi',team:i});snap();render()})}
-async function join(code){role='pad';S.room=code;joinView();try{await lib(window.PEER_JS||CDN+'peerjs@1.5.4/dist/peerjs.min.js')}catch{$('join').innerHTML='<h2>No connection</h2><p>Check the internet, then reload this page.</p>';return}
+$('phones').onclick=()=>{snap();host()};$('codef').onsubmit=e=>{e.preventDefault();const c=$('codei').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return toast('Room codes are four letters');location.hash=c;join(c)};
+function joinView(){$('lobby').hidden=true;$('game').hidden=true;const j=$('join');j.hidden=false;j.style.setProperty('--c',me!=null?COL[me]:'#e0b071');
+ if(me!=null&&S.teams[me]){if(j.contains(document.activeElement)&&document.activeElement.id=='jn')return;j.className='in';j.innerHTML=`<div class="big">${chip(me)}</div><h1>You’re in</h1><p>Name your team, then keep an eye on the big screen.</p><input id="jn" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Team name" value="${esc(S.teams[me].name)}"><button class="key" id="sw">${cap('Switch teams')}</button>`;$('jn').onchange=e=>act({t:'name',i:me,v:e.target.value});$('jn').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};$('sw').onclick=()=>{me=null;joinView()};return}
+ j.className='pick';j.innerHTML=`<h1>Pick your team</h1><p>${up?.open?'Several phones can share one team.':'Finding the table…'}</p>`+(up?.open?`<div class="slabs">${S.teams.map((t,i)=>`<button class="slab" style="--c:${COL[i]}">${chip(i)}<b>${esc(t.name)}</b></button>`).join('')}</div>`:'<div class="seek" aria-hidden="true"><i></i></div>');snug(j,'.slab b',.7);j.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{me=i;try{sessionStorage.tt=S.room+i}catch{}up.send({t:'hi',team:i});snap();render()})}
+async function join(code){role='pad';document.documentElement.classList.add('handset');S.room=code;joinView();try{await lib(window.PEER_JS||CDN+'peerjs@1.5.4/dist/peerjs.min.js')}catch{$('join').innerHTML='<h1>No connection</h1><p>Check the internet, then reload this page.</p>';return}
  let p,busy;const again=()=>{if(busy)return;busy=setTimeout(()=>{busy=0;link()},1800)};
  const link=()=>{if(p&&!p.destroyed)p.destroy();p=new Peer(cfg());p.on('open',()=>{const c=p.connect(pid(code),{reliable:true});c.on('open',()=>{up=c;try{const s=sessionStorage.tt;if(me==null&&s?.startsWith(code))me=+s.slice(4)}catch{}if(me!=null)c.send({t:'hi',team:me})});c.on('data',d=>{if(d?.S&&!drag){S=d.S;if(me!=null&&!S.teams[me])me=null;if(me==null&&S.phase!='lobby'){$('game').hidden=true;joinView()}else render()}});c.on('close',()=>{up=null;again()})});p.on('error',again)};link();
  addEventListener('visibilitychange',()=>{if(!document.hidden&&!up?.open)again()})}
 const code=location.hash.slice(1).toUpperCase();
+const soon=window.requestIdleCallback||(f=>setTimeout(f,900));addEventListener('load',()=>setTimeout(()=>soon(()=>['emblem-film','emblem-product','emblem-pop','emblem-house',...Object.keys(CATS).map(c=>'card-'+PIC[c]+(flat()?'-tall':''))].forEach(n=>{new Image().src='art/'+n+'.webp'})),1200));
 window.claude?.hot?.snapshot?.(()=>S);
 if(HOSTED&&/^[A-Z]{4}$/.test(code))join(code);else{const d=window.claude?.hot?.data;if(d?.teams){S=d}render()}
 }

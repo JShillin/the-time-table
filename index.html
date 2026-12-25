@@ -1,39 +1,65 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>The Time Table</title>
-<meta name="description" content="A party game about when things came out, in the style of Hitster. Teams sit at a round cosmic casino table, a chrome-helmeted robot dealer plays a trailer, ad or broadcast, and players drag a playing card up or down their timeline. 96 cards with clips across films, products and pop culture, 1950s to 2020s.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A party game about when things came out. Sterling, the dealer, plays a trailer, an ad or a broadcast, and teams slide a card into place on their timeline. 96 cards with clips: films, products and pop culture, 1950s to 2020s.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;500;600;700&display=swap">
+<meta name="theme-color" content="#120811">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23fff0cf'/%3E%3Cstop offset='.3' stop-color='%23d79f5a'/%3E%3Cstop offset='.55' stop-color='%23f3cd92'/%3E%3Cstop offset='1' stop-color='%238c5a2a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%23120811'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='url(%23b)' stroke-width='5'/%3E%3Cg stroke='%23f6e8d3' stroke-width='3.500' stroke-linecap='round'%3E%3Cpath d='M32 15v3M32 46v3M15 32h3M46 32h3'/%3E%3C/g%3E%3Cpath d='M32 32 41 20' stroke='%23ff5a1f' stroke-width='5.500' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='4.500' fill='%23f6e8d3'/%3E%3C/svg%3E">
+<link rel="preload" href="css/fonts/Shrikhand-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="css/fonts/LeagueSpartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/stage.css"><link rel="stylesheet" href="css/ui.css"><link rel="stylesheet" href="css/moments.css">
 </head><body>
 <div id="stage" aria-hidden="true"></div>
-<div id="sky"><svg id="stars" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1000 1000" aria-hidden="true"></svg></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <linearGradient id="ce" x1=".12" y1="0" x2=".8" y2="1"><stop stop-color="#fff" stop-opacity=".62"/><stop offset=".3" stop-color="#fff" stop-opacity=".1"/><stop offset=".62" stop-color="#2a0a18" stop-opacity=".04"/><stop offset="1" stop-color="#2a0a18" stop-opacity=".5"/></linearGradient>
+ <radialGradient id="cs" cx=".34" cy=".24" r=".85"><stop stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#2a0a18" stop-opacity=".34"/></radialGradient>
+ <linearGradient id="br" x1="0" y1="0" x2="1" y2=".35"><stop stop-color="#7a4a1f"/><stop offset=".22" stop-color="#f3cd92"/><stop offset=".36" stop-color="#fff6e0"/><stop offset=".55" stop-color="#d79f5a"/><stop offset=".8" stop-color="#8c5a2a"/><stop offset="1" stop-color="#e0b071"/></linearGradient>
+</defs></svg>
 
-<main id="lobby"><div class="in">
- <div class="top"><div><h1>The Time Table</h1><p style="margin:10px 0 0;max-width:44ch">The dealer plays a clip. You decide when it came out.</p></div><svg id="lobbyDealer" viewBox="0 0 200 196" aria-hidden="true"></svg></div>
- <div class="cols"><section>
-  <h2>Who’s at the table?</h2><div id="teams"></div><button class="q" id="addTeam">Add a team</button>
-  <h2 style="margin-top:22px">Cards to win</h2><div class="seg" id="target"></div>
-  <div style="display:grid;gap:10px;margin-top:22px"><button id="start" class="hot" style="min-height:56px;font-size:19px">Deal me in</button><button id="solo" class="q">Play solo</button><button id="resume" class="q" hidden>Resume the last game</button><button id="phones" class="q" hidden>Use phones as controllers</button><form id="codef" hidden style="display:flex;gap:8px"><input id="codei" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="Room code" aria-label="Room code"><button class="q" style="flex:none">Join a table</button></form></div>
- </section><section>
-  <div id="room" hidden></div>
-  <h2 style="margin-top:4px">How it plays</h2><ol class="rules">
-  <li><b>Pick a category</b>, or take dealer’s choice and win a chip if you’re right.</li>
-  <li><b>Watch the clip</b>, then slide your card up or down your timeline.</li>
-  <li><b>Lock it in.</b> Rivals can stake a chip on a different spot and steal the card.</li>
-  <li><b>Right?</b> Keep it. Wrong? It burns. You can also spend a chip to swap a card.</li></ol>
-  <p id="modeNote" style="color:var(--dim)"></p>
- </section></div></div></main>
+<main id="lobby" hidden><div class="in">
+ <header class="mast">
+  <h1 class="wordmark" aria-label="The Time Table"><span aria-hidden="true">The Time</span> <span aria-hidden="true">Table</span></h1>
+  <p><span>The dealer plays a clip.</span> <span>You decide when it came out.</span></p>
+ </header>
+ <div class="form">
+  <section class="who"><h2>Who’s at the table?</h2><button class="key slim" id="addTeam"></button><div id="teams"></div></section>
+  <section class="win"><h2 id="winT">Cards to win</h2><div class="seg" id="target" role="group" aria-labelledby="winT"></div></section>
+  <div class="go"><button id="start" class="key play hot"></button><button id="resume" class="key chrome" hidden></button></div>
+  <section class="more"><button id="solo" class="key"></button><button id="rulesB" class="key"></button><button id="phones" class="key" hidden></button>
+   <form id="codef" hidden><label for="codei">Got a room code?</label><input id="codei" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Code" aria-label="Room code"><button class="key"></button></form></section>
+  <p id="modeNote"></p>
+ </div>
+ <aside id="room" hidden></aside>
+</div></main>
 
 <main id="join" hidden></main>
+
 <main id="game" hidden>
- <div id="bar"></div>
- <div id="scene"><div class="disc"><svg id="disc" viewBox="0 0 600 600" aria-hidden="true"></svg></div><div id="dealer"></div><div id="say" class="big" aria-live="polite"></div></div>
- <div id="pit"><div id="padsay" class="big" hidden></div><div id="ends"><span>Earlier</span><span id="whose"></span></div><div id="line"></div><div id="ends2" style="display:none"></div><div id="cats"></div><div id="acts"></div></div>
+ <header id="bar"></header>
+ <div id="tools"></div>
+ <div id="scene"></div>
+ <section id="desk">
+  <div id="ask"><div id="say" aria-live="polite"></div><p id="sub"></p></div>
+  <div id="cats" hidden></div>
+  <div id="tray"><div id="ends"><span>Earlier</span><span id="whose"></span><span class="late">Later</span></div><div id="line"></div><div id="ends2" aria-hidden="true">Later</div></div>
+  <div id="rack" hidden></div>
+  <div id="over" hidden></div>
+  <div id="dare" hidden></div>
+  <div id="purse" hidden></div>
+  <div id="acts"></div>
+ </section>
 </main>
-<dialog id="leave" aria-labelledby="leaveT"><h2 id="leaveT">Leave this game?</h2><p>It’s saved. You can resume it from the lobby until you start a new one.</p><div><button id="stay" autofocus>Keep playing</button><button id="go" class="hot">Go to lobby</button></div></dialog>
-<div id="tv" hidden></div><div id="toast" role="status" hidden></div>
+
+<dialog id="leave" class="cardstock" aria-labelledby="leaveT"><h2 id="leaveT">Leave this game?</h2><p>It’s saved. You can resume it from the lobby until you start a new one.</p><div class="row"><button id="stay" class="key" autofocus></button><button id="go" class="key chrome"></button></div></dialog>
+<dialog id="rules" class="cardstock" aria-labelledby="rulesT"><h2 id="rulesT">How it plays</h2><ol>
+ <li><b>Pick a category</b>, or take dealer’s choice and win a chip if you’re right.</li>
+ <li><b>Watch the clip</b>, then slide your card into place on your timeline.</li>
+ <li><b>Lock it in.</b> Rivals can stake a chip on a different spot and steal the card.</li>
+ <li><b>Right?</b> Keep it. Wrong? It burns. You can also spend a chip to swap a card.</li></ol>
+ <div class="row"><button id="rulesX" class="key chrome" autofocus></button></div></dialog>
+<div id="tv" hidden role="dialog" aria-label="Clip"></div><div id="toast" role="status" hidden></div>
 
 <script src="js/house.js"></script>
 <script src="js/cards.js"></script>
