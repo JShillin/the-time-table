@@ -34,7 +34,7 @@ def white_neon(M):
         lp=N('ShaderNodeLightPath'); lw=N('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; fr=N('ShaderNodeMapRange'); fr.interpolation_type='SMOOTHSTEP'
         for i,v in zip((1,2,3,4),(.05,.40,core,skin)): fr.inputs[i].default_value=v
         L(lw.outputs['Facing'],fr.inputs[0]); mx=N('ShaderNodeMix'); mx.data_type='FLOAT'; mx.inputs[3].default_value=cast; L(lp.outputs['Is Diffuse Ray'],mx.inputs[0]); L(fr.outputs[0],mx.inputs[2]); L(mx.outputs[0],b.inputs['Emission Strength']); return m
-    for n in('nP','nPs','nA','nAs','nO','nC'): M[n]=tube_mat(n,.95,1.9,4.0)
+    for n in('nP','nPs','nA','nAs','nO','nC'): M[n]=tube_mat(n,.95,1.9,6.5)
     return tube_mat
 def group_by_material(objs,table,default=None):
     """table: {material name prefix: group}"""

@@ -3,7 +3,7 @@ import os, glob, sys, numpy as np, PyOpenColorIO as ocio
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 S=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; ART=S+'../art/'; R=S+'renders/'
-PER=np.array((1.0,.105,.006)); ABS=np.array((.52,1.0,.012)); ORC=np.array((.50,.09,1.0)); CHA=np.array((1.0,.66,.33))
+PER=np.array((1.0,.128,.008)); ABS=np.array((.52,1.0,.012)); ORC=np.array((.50,.09,1.0)); CHA=np.array((1.0,.66,.33))
 _p=None
 def agx(a,look='AgX - Medium High Contrast'):
     global _p
