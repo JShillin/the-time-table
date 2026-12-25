@@ -5,8 +5,8 @@ body{margin:0;background:#120811 url(../../art/reflect.jpg) center/cover;color:#
 .r{display:flex;gap:22px;align-items:center;margin-bottom:22px;flex-wrap:wrap}
 .f{box-sizing:border-box;border:34px solid transparent;border-image:var(--i) 150/34px stretch;width:358px;height:180px;background:linear-gradient(170deg,#33212a,#1c0f18) padding-box;background-clip:border-box;background-origin:border-box;border-radius:24px;display:grid;place-content:center;text-align:center;font:400 22px Shrikhand}
 .f.tv{border-width:56px;border-image-width:56px;width:900px;height:640px;font-size:60px;border-radius:40px}
-.k{box-sizing:border-box;border:20px solid transparent;border-image:var(--i) 110 fill/20px stretch;height:58px;display:grid;place-content:center;font:700 16px LS;color:#250a14}
-.k span{margin:-20px;transform:translateY(-.22em)}.k.d span{transform:translateY(.06em)}.k.dk{color:#F6E8D3}
+.k{box-sizing:border-box;border:20px solid transparent;border-image:var(--i) 110 fill/20px stretch;height:58px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 16px LS;color:#250a14}
+.k span{transform:translateY(var(--y))}.k.dk{color:#F6E8D3}
 .k.m{border-width:26px;border-image-width:26px;height:74px;font:400 24px Shrikhand}
 .y{box-sizing:border-box;border:16px solid transparent;border-image:url(../../art/yearcard.webp) 90 fill/16px stretch;height:62px;width:320px;color:#2a1020;display:flex;align-items:center;gap:12px}.y b{font:400 30px Shrikhand;color:#6a0f3a}
 .c{width:340px;aspect-ratio:1380/420;background-size:cover;border-radius:14px;position:relative}.c b{position:absolute;left:18px;top:26px;font:400 25px/1 Shrikhand}.c small{position:absolute;left:18px;top:56px;font:600 15px LS}
@@ -16,7 +16,7 @@ body{margin:0;background:#120811 url(../../art/reflect.jpg) center/cover;color:#
 <script>
 const A='../../art/',u=n=>`url(${A}${n}.webp)`,q=(id,h)=>document.getElementById(id).insertAdjacentHTML('beforeend',h);
 for(const k of['house','film','product','pop','off'])q('a',`<div class=f style="--i:${u('frame-'+k)}">Any challengers?</div>`);
-for(const [k,c,t] of[['main','m','Play the clip'],['chrome','','Lock it in'],['dark','dk','Swap']])for(const d of['','-down'])for(const w of[90,170,360])q('b',`<div class="k ${c} ${d&&'d'}" style="--i:${u('key-'+k+d)};width:${w}px"><span>${w==90?(k=='main'?'Go':'Up'):t}</span></div>`);
+for(const [k,c,t] of[['main','m','Play the clip'],['chrome','','Lock it in'],['dark','dk','Swap']])for(const d of['','-down'])for(const w of[90,170,360])q('b',`<div class="k ${c} ${d&&'d'}" style="--y:${{main:[-5.3,-.6],chrome:[-7.3,-3.6],dark:[-4.1,-.5]}[k][+!!d]}px;--i:${u('key-'+k+d)};width:${w}px"><span>${w==90?(k=='main'?'Go':'Up'):w==170&&k=='main'?'Play':t}</span></div>`);
 for(const [y,t] of[[1964,'Mary Poppins'],[1984,'Macintosh'],[2020,'PlayStation 5']])q('c',`<div class=y><b>${y}</b>${t}</div>`);
 for(const k of['film','product','pop'])q('c',`<div class=c style="background-image:${u('card-'+k)}"><b>Mystery ${k}</b><small>Slide it where it belongs</small></div>`);
 for(const s of[90,160,300])for(const k of['film','product','pop','house'])q('d',`<img src="${A}emblem-${k}.webp" width=${s}>`);
