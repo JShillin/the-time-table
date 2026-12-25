@@ -1,1 +1,36 @@
-/* staged beats: reveal, burn, win, flying chips */
+/* staged beats: the riff's light, reveal, burn, win, flying things. Everything here sits on top of ui.css and stage.css. */
+
+/* ---- the riff: neon in a cut channel (riff.js draws it) ---- */
+.riff{position:absolute;inset:0;overflow:hidden;overflow:clip visible;pointer-events:none}
+.riff-in{position:absolute;left:0;top:0}
+.riff-v .riff-in{transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+.riff svg{position:absolute;left:0;top:0;display:block;overflow:visible}
+.riff-tube{transition:opacity .5s}
+.riff-win{position:absolute;top:-16px;bottom:-16px;overflow:hidden;will-change:transform;transition:opacity .3s;
+ --w:linear-gradient(90deg,#0000 74%,#0003 82%,#000b 90%,#000 94%,#000a 97%,#0002 99%,#0000);-webkit-mask-image:var(--w);mask-image:var(--w);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x}
+.riff-lit{position:absolute;top:16px;bottom:16px;will-change:transform}
+.riff-run{--w:linear-gradient(90deg,#0000,#0006 45%,#000 86%,#0000);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.mo-hush:not(.mo-land) .riff-tube{opacity:.22}.mo-hush:not(.mo-land) .riff-win:not(.riff-run){opacity:0}
+@media(prefers-reduced-motion:reduce){.riff-win{display:none}}
+
+/* ---- flying things: one layer, one canvas, neither can be touched ---- */
+#mo,#fx{position:fixed;inset:0;pointer-events:none}
+#mo{z-index:95;overflow:hidden}#fx{z-index:96;width:100%;height:100%;display:none}
+.mo-chip{position:absolute;left:0;top:0;will-change:transform;filter:drop-shadow(0 .3rem .25rem #000a)}.mo-chip svg{display:block;width:100%;height:auto}
+.mo-flash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:radial-gradient(70vmax 46vmax at var(--x) var(--y),#ffe9bd,#ffb45acc 22%,#ff7a2a55 48%,#0000 76%)}
+.mo-copy{pointer-events:none;transition:none!important;will-change:transform}
+.mo-copy::before,.mo-copy::after{display:none!important}
+
+/* ---- the held breath: the room takes the whole window, only the mystery card stays lit ---- */
+#bar,#ends,#acts,#cats,#dare,#line .pc:not(.cur){transition-property:opacity,transform;transition-duration:.38s}
+#line .pc:not(.cur){transition-duration:.38s,.42s}
+.mo-hush #bar,.mo-hush #ends,.mo-hush #acts,.mo-hush #cats,.mo-hush #dare{opacity:0}
+.mo-hush #line .pc:not(.cur){opacity:0}
+.mo-hush:not(.mo-land) #game{cursor:none}
+.mo-land #ask{position:relative;z-index:5}
+.mo-land #ask::before{content:"";position:absolute;inset:-1.6rem -8%;z-index:-1;background:radial-gradient(closest-side,#0b0309c4,#0b030980 55%,#0b030900);pointer-events:none}
+.mo-land #sub{color:#fff3df;text-shadow:0 .06em .1em #000,0 0 .7em #000}
+
+/* ---- the shell side of a card that is about to burn (a copy; the branded one waits underneath) ---- */
+.pc.mo-shell .face{color:var(--dark,#2a1020);background:linear-gradient(170deg,#fffaf0 0,#f7ead6 40%,#ecd9bd) padding-box,var(--brassy,linear-gradient(#fff0cf,#8c5a2a)) border-box;box-shadow:0 0 0 1px #000,0 .17rem 0 #7a4a1f,0 .32rem 0 #2c1810}
+.pc.mo-shell b.y{color:var(--plum,#5a1440)}.pc.mo-shell .t{visibility:hidden}
