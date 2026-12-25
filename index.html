@@ -109,6 +109,8 @@ input{font:600 16px Outfit,system-ui,sans-serif;color:var(--tx);background:#ffff
 #tv{position:fixed;z-index:105;background:#07090a;overflow:hidden;border-radius:26px;transition:left .75s cubic-bezier(.6,0,.2,1),top .75s cubic-bezier(.6,0,.2,1),width .75s cubic-bezier(.6,0,.2,1),height .75s cubic-bezier(.6,0,.2,1),border-radius .75s}
 #tv .vid{position:absolute;inset:0 0 0 0;overflow:hidden}#tv.full .vid{bottom:74px}
 #tv iframe{position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 120px);border:0}
+#tv video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+#tv .note{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(circle,#4b0f28,#14040c)}#tv .note .big{font-size:clamp(12px,7vw,40px)}#tv:not(.full) .note .big{display:none}
 #tv .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ff5d4d 0 3px,#3b0a14 3px 7px);animation:sc .5s linear infinite;opacity:.8}@keyframes sc{to{background-position:0 7px}}
 #tv .msg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(circle,#4b0f28e8,#14040cf5)}
 #tv.full .msg{display:flex}#tv .msg .big{font-size:clamp(32px,8vw,64px);max-width:16ch}
@@ -308,7 +310,53 @@ G7KNmW9a75Y miley-cyrus-flowers_202302
 yebNIHKAC4A golden-official-lyric-video-kpop-demon-hunters-sony-animation_202511`.split('\n').map(l=>l.split(' ')));
 /* Clips that still give the year away in their address or on screen: Elvis, Windows 95. */
 const YEARLINK=new Set(['aNYWl13IWhY','lAkuJXGldrM']);
-const CARDS=RAW.split('\n').map((l,id)=>{const[c,y,n,v,s]=l.split('|');return{id,c,y:+y,n,v,s:+s,a:ARC[v],sp:YEARLINK.has(v)}});
+/* Video files for the plain "item" entries above. The hosted game plays the file itself in the visor, so names and years here are never shown. */
+const FILE=Object.fromEntries(`TheatricalTrailerForsinginInTheRain/SinginInTheRain-1952Trailer.mp4
+RearWindowTrailer/RearWindowTrailer.mp4
+VertigoTheatricalTrailer/vertigo1958trailer.mp4
+SomeLikeItHotTrailer/SomeLikeItHotTrailer.mp4
+2001ASpaceOdysseyTrailer/2001ASpaceOdysseyTrailer.mp4
+RockyTrailer/RockyTrailer.mp4
+Alien-Trailer/Trailer-Alien.mp4
+e.-t-trailer/E.T%20Trailer.ia.mp4
+FORRESTGUMPTrailer/FORREST%20GUMP%20trailer.mp4
+ShrekTrailer/ShrekTrailer.mp4
+FINDINGNEMOTrailer/FINDING%20NEMO%20trailer.mp4
+ElfTrailer_420/ElfTrailer.mp4
+INCEPTIONTrailer_201810/INCEPTION%20trailer.mp4
+marvelstudiosavengersendgameofficialtrailer/Marvel%20Studios%27%20Avengers-%20Endgame%20-%20Official%20Trailer.mp4
+tootsie-pop-classic-commercial/Tootsie%20Pop%20Classic%20Commercial%20Long.mp4
+windows-95-start-me-up-commercial/Windows%2095%20Start%20Me%20Up%20commercial.mp4
+tickle-me-elmo_202506/TickleMeElmo.mp4
+HQWiiWouldLikeToPlay2min/Nintendo%20-%20Wii%20would%20like%20to%20play.mp4
+apple-i-phone-hello/Apple%20iPhone%20%27hello%27.ia.mp4
+official-minecraft-trailer_202512/Official%20Minecraft%20Trailer.mp4
+fortnite-battle-royale-gameplay-trailer/Fortnite%20Battle%20Royale%20-%20Gameplay%20Trailer.ia.mp4
+youtube-c0vV8I9Nvck/c0vV8I9Nvck.mp4
+youtube-K_03kFqWfqs/K_03kFqWfqs.mp4
+youtube-uHGShqcAHlQ/uHGShqcAHlQ.ia.mp4
+youtube-itpcsQQvgAQ/Nintendo%20Switch%202%20%E2%80%93%20First-look%20trailer%20%5BitpcsQQvgAQ%5D.mp4
+img-3283_202307/IMG_3283.mp4
+Elvis_Presley_Hound_Dog_1956_OldFart/Elvis_Presley_Hound_Dog_1956_OldFart.mp4
+I_Have_A_Dream_Speech_excerpt/I_Have_A_Dream_Speech_excerpt.mp4
+these-boots-are-made-for-walkin-nancy-sinatra/These%20Boots%20Are%20Made%20for%20Walkin%27-Nancy%20Sinatra%20-.mp4
+nasa_tv-Historic_Apollo_11_Moon_Landing_Footage/Historic_Apollo_11_Moon_Landing_Footage.mp4
+abba-dancing-queen-official-music-video-remastered/Abba%20-%20Dancing%20Queen%20%28Official%20Music%20Video%20Remastered%29.mp4
+youtube-qYscemhnf88/qYscemhnf88.mp4
+michael-jackson-thriller-official-video/Michael%20Jackson%20-%20Thriller%20%28Official%20Video%29.mp4
+nirvana-smells-like-teen-spirit_202012/Nirvana%20-%20Smells%20Like%20Teen%20Spirit%20%28Official%20Music%20Video%29.ia.mp4
+SpiceGirlsWannabeOfficialMusicVideo360/Spice%20Girls%20-%20Wannabe%20%28Official%20Music%20Video%29-360.mp4
+britney-spears-...-baby-one-more-time-official-video_202512/Britney%20Spears%20-%20...Baby%20One%20More%20Time%20%28Official%20Video%29.mp4
+jNQXAC9IVRw/videoplayback%202.mp4
+EvolutionOfDance/Evolution%20of%20Dance.mp4
+charlie-bit-my-finger-again_202106/yt1s.com%20-%20Charlie%20bit%20my%20finger%20%20again%20.ia.mp4
+PSYGANGNAMSTYLEMV/1-Psy-GangnamStyleM-v.mp4
+youtube-dYw4meRWGd4/dYw4meRWGd4.ia.mp4
+LuisFonsiDespacitoFt.DaddyYankee_20180129/Luis_Fonsi_-_Despacito_ft._Daddy_Yankee.mp4
+youtube-4czjS9h4Fpg/4czjS9h4Fpg.mp4
+miley-cyrus-flowers_202302/MileyCyrus_Flowers.mp4
+golden-official-lyric-video-kpop-demon-hunters-sony-animation_202511/%E2%80%9CGolden%E2%80%9D%20Official%20Lyric%20Video%20%20KPop%20Demon%20Hunters%20%20Sony%20Animation.mp4`.split('\n').map(f=>[f.split('/')[0],f]));
+const CARDS=RAW.split('\n').map((l,id)=>{const[c,y,n,v,s]=l.split('|');return{id,c,y:+y,n,v,s:+s,a:ARC[v],m:ARC[v]?.includes('/')?ARC[v]:FILE[ARC[v]],sp:YEARLINK.has(v)}});
 </script>
 <script>
 {
@@ -455,16 +503,25 @@ $('line').addEventListener('keydown',e=>{const d={ArrowUp:-1,ArrowDown:1}[e.key]
 const ro=new ResizeObserver(()=>{if(!$('line').hidden&&S.phase!='lobby'&&!drag)layout()});ro.observe($('line'));
 
 /* ---------- the visor screen ---------- */
-let vt;function closeVideo(){clearTimeout(vt);$('tv').hidden=true;$('tv').innerHTML='';$('tv').className=''}
+let vt;function closeVideo(){clearTimeout(vt);const m=$('tv').querySelector('video');if(m){m.onerror=null;m.pause();m.removeAttribute('src');m.load()}$('tv').hidden=true;$('tv').innerHTML='';$('tv').className=''}
 function openVideo(){const k=card(S.cur),tv=$('tv'),open=S.phase!='reveal',url='https://www.youtube.com/watch?v='+k.v,R=document.getElementById('visor').getBoundingClientRect();closeVideo();
- const full=!k.a?url:!HOSTED&&k.a.includes('/')?'https://archive.org/download/'+k.a:'https://archive.org/embed/'+k.a+'?autoplay=1';
- const yt=HOSTED?(open?'':`<a class="btn q" href="${url}" target="_blank" rel="noopener">Open in YouTube</a>`)
+ const full=!k.a?url:k.a.includes('/')?'https://archive.org/download/'+k.a:'https://archive.org/embed/'+k.a+'?autoplay=1';
+ const yt=HOSTED?`<button id="alt" class="q">Won’t play?</button>`
  :`<a class="btn hot" style="min-height:64px;font-size:21px;padding:0 28px" href="${full}" target="_blank" rel="noopener">Watch the clip</a><a class="btn q" href="${url}" target="_blank" rel="noopener">Won’t play? Try YouTube</a>`;
  const warn=open&&(k.sp||k.s)?`<p class="warn">${k.sp?'Spoiler: this clip’s web address gives away the year. '+(S.teams.length<2?'Look at the video, not the address bar.':'Have a rival open it and cover the address bar.'):'Spoiler: the YouTube page’s title gives away the year. Use it only if the clip won’t play.'}</p>`:'';
- tv.innerHTML=HOSTED?`<div class="vid"><iframe title="Clip" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="${k.a?full:`https://www.youtube.com/embed/${k.v}?autoplay=1&playsinline=1&rel=0&controls=0&iv_load_policy=3`}"></iframe></div><div class="foot">${yt}<button id="tvx">Back to the table</button></div>`
+ tv.innerHTML=HOSTED?`<div class="vid"></div><div class="foot">${yt}<button id="tvx">Back to the table</button></div>`
  :`<div class="scan"></div><div class="msg"><div class="big">${open?'Mystery clip':esc(k.n)}</div><p style="max-width:34ch;margin:0">${open?'It opens as just the video. No sound? Tap the speaker. Then come back to place your card.':'It opens as just the video.'}</p>${warn}${yt}<button id="tvx" class="q">Back to the table</button></div>`;
- Object.assign(tv.style,{left:R.left+'px',top:R.top+'px',width:R.width+'px',height:R.height+'px',borderRadius:R.height*.36+'px'});tv.hidden=false;[180,260,390].forEach((f,i)=>beep(f,.1,'sine',.1,i*.07));$('tvx').onclick=closeVideo;
+ Object.assign(tv.style,{left:R.left+'px',top:R.top+'px',width:R.width+'px',height:R.height+'px',borderRadius:R.height*.36+'px'});tv.hidden=false;[180,260,390].forEach((f,i)=>beep(f,.1,'sine',.1,i*.07));$('tvx').onclick=closeVideo;if(HOSTED)k.m?playFile(k,url):playYT(k,url);
  vt=setTimeout(()=>{tv.classList.add('full');Object.assign(tv.style,{left:0,top:0,width:'100%',height:'100%',borderRadius:0})},still?0:HOSTED?1900:750)}
+// hosted: the browser's own player first, YouTube when that fails
+function playFile(k,url){const box=$('tv').querySelector('.vid'),m=document.createElement('video'),note=(t,label,fn)=>{box.querySelector('.note')?.remove();const d=document.createElement('div');d.className='note';d.innerHTML=`<div class="big">${t}</div>`+(label?`<button class="hot">${label}</button>`:'');if(label)d.querySelector('button').onclick=fn;box.append(d)};
+ m.controls=m.playsInline=m.autoplay=true;m.setAttribute('playsinline','');m.preload='auto';m.title='Clip';m.src='https://archive.org/download/'+k.m;box.replaceChildren(m);note('Loading the clip');
+ m.onplaying=()=>box.querySelector('.note')?.remove();m.onerror=()=>note('This clip won’t load','Try YouTube',()=>playYT(k,url));
+ $('alt').onclick=()=>playYT(k,url);
+ m.play()?.catch(e=>{if(e.name=='NotAllowedError')note('Ready when you are','Start the clip',()=>m.play())})}
+function playYT(k,url){const box=$('tv').querySelector('.vid'),m=box.querySelector('video');if(m){m.onerror=null;m.pause();m.removeAttribute('src');m.load()}
+ box.innerHTML=`<iframe title="Clip" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="https://www.youtube.com/embed/${k.v}?autoplay=1&playsinline=1&rel=0&controls=0&iv_load_policy=3"></iframe>`;
+ const a=document.createElement('a');a.className='btn q';a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open in YouTube';$('alt').replaceWith(a)}
 addEventListener('keydown',e=>{if(e.key=='Escape')closeVideo()});
 
 /* ---------- lobby ---------- */
