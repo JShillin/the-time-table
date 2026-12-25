@@ -1,4 +1,4 @@
-"""Shared bench for the props (cards, emblems, chips, frames, keys, prize). Needs two more packages: uv pip install scipy shapely
+"""Shared bench for the props (cards, emblems, chips, frames, keys, prize). Needs three more packages: uv pip install scipy shapely scikit-image
 Unit: 1.0 = 1000 output pixels unless a script says otherwise. Every prop is lit from the upper left."""
 import sys, os, json
 from lib import *
@@ -52,10 +52,10 @@ def offset(poly,e):
     return list(Polygon(poly).buffer(e,quad_segs=24).exterior.coords)[:-1]
 # ---------- neon: a glass tube with gas in it. Skin holds the category colour, the core runs hot, the glass still takes a highlight
 NEON=dict(film=dict(skin=(1.0,.105,.004),core=(1.0,.29,.04),s=1.75),product=dict(skin=(.56,.95,.004),core=(.80,1.0,.10),s=1.5),pop=dict(skin=(.66,.115,1.0),core=(.86,.40,1.0),s=2.1),house=dict(skin=(1.0,.60,.30),core=(1.0,.86,.66),s=2.3))
-def neon(cat,k=1.0,throw=1.0,name=None,coat=1.):
+def neon(cat,k=1.0,throw=1.0,name=None,coat=1.,core=.34):
     c=NEON[cat]; m=mat(name or f'neon_{cat}_{k}',(0,0,0),.12,0,Coat_Weight=coat,Coat_Roughness=.04,Specular_IOR_Level=.5*coat); t=m.node_tree; N=t.nodes.new; L=t.links.new; b=t.nodes['Principled BSDF']; s=c['s']*k
     lw=N('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; lp=N('ShaderNodeLightPath')
-    cr=N('ShaderNodeMapRange'); cr.interpolation_type='SMOOTHSTEP'; cr.inputs[1].default_value=.02; cr.inputs[2].default_value=.34; cr.inputs[3].default_value=1; cr.inputs[4].default_value=0; L(lw.outputs['Facing'],cr.inputs[0])
+    cr=N('ShaderNodeMapRange'); cr.interpolation_type='SMOOTHSTEP'; cr.inputs[1].default_value=.02; cr.inputs[2].default_value=core; cr.inputs[3].default_value=1; cr.inputs[4].default_value=0; L(lw.outputs['Facing'],cr.inputs[0])
     cm=N('ShaderNodeMix'); cm.data_type='RGBA'; cm.inputs[6].default_value=(*c['skin'],1); cm.inputs[7].default_value=(*c['core'],1); L(cr.outputs[0],cm.inputs[0]); L(cm.outputs[2],b.inputs['Emission Color'])
     st=N('ShaderNodeMapRange'); st.inputs[1].default_value=0; st.inputs[2].default_value=1; st.inputs[3].default_value=s*.42; st.inputs[4].default_value=s*.95; L(cr.outputs[0],st.inputs[0])
     mx=N('ShaderNodeMix'); mx.data_type='FLOAT'; mx.inputs[3].default_value=s*5.5*throw; L(lp.outputs['Is Diffuse Ray'],mx.inputs[0]); L(st.outputs[0],mx.inputs[2]); L(mx.outputs[0],b.inputs['Emission Strength'])

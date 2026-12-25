@@ -80,8 +80,8 @@ def finish(name,tall,W,H,s,c=(0,0)):
     rgb,_=load(p); rgb=bloom(grade(rgb),amt=.26); save(rgb,None,'card-'+name,90,(w,h),86)
 def setup_threads():
     # champagne, not copper
-    M['brass']=wear(mat('brassc',(.88,.65,.37),.16,1),.12,.28,9)
-    M['thread']=mat('thread',(.64,.43,.21),.30,1); M['bright']=mat('bright',(.93,.71,.42),.22,1)
+    M['brass']=wear(mat('brassc',(.90,.69,.34),.16,1),.12,.28,9)
+    M['thread']=mat('thread',(.64,.43,.21),.30,1); M['bright']=mat('bright',(.95,.75,.40),.22,1)
 _m=materials
 def materials():
     r=_m(); setup_threads(); return r

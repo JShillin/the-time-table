@@ -7,7 +7,7 @@ which,fin=args(); which=which or ['film','product','pop','house']; RES=900
 def rig(dist=6,lens=100,k=1.,loc=(0,-6,0)):
     """soft key upper left, long strip on the right for a clean metal edge, low warm floor bounce. Subject about 1 unit across, facing -y"""
     area('key',(-2.2,-2.6,2.6),(0,0,0),1.5,95*k,(1,.88,.74),1.8); area('strip',(2.3,-1.4,.9),(0,0,0),.35,34*k,(1,.80,.62),2.4); area('top',(-.4,.6,3),(0,0,0),1.6,46*k,(1,.92,.84),.9)
-    area('front',(-.5,-4.4,.6),(0,0,0),1.8,15*k,(1,.82,.70),2.6); area('under',(.3,-1.5,-2.4),(0,0,0),2.0,14*k,(1,.45,.30),1.); area('back',(1.6,2.4,1.6),(0,0,0),.7,40*k,(1,.72,.5),1.8)
+    area('front',(-.5,-4.4,.6),(0,0,0),1.8,15*k,(1,.82,.70),2.6); area('under',(.3,-1.5,-2.4),(0,0,0),2.0,14*k,(1,.62,.44),1.); area('back',(1.6,2.4,1.6),(0,0,0),.7,40*k,(1,.72,.5),1.8)
     c=camera(loc,(0,0,0),lens); return c
 def tilt(name='obj',yaw=0,pitch=0,roll=0):
     o=empty(name); o.rotation_euler=(math.radians(pitch),math.radians(roll),math.radians(yaw)); return o
@@ -33,7 +33,7 @@ def emblem_film():
     for i in range(5): a=pi/2+pi/5+i*2*pi/5; lathe('scr',rnd([(0,.0165),(.009,.0165),(.012,.013),(.012,.010)],.001),'bright',30,(.300*cos(a),.300*sin(a),T),parent=g)
     # the loose end: comes off the bottom of the reel, runs out to the right and lifts
     w=2*T-.028; n=170
-    path=spline([(-.10,-.292),(.04,-.300),(.17,-.322),(.30,-.365),(.42,-.392),(.525,-.370),(.590,-.300),(.612,-.215)],n)
+    path=spline([(-.10,-.292),(.04,-.300),(.16,-.322),(.27,-.364),(.37,-.386),(.460,-.364),(.515,-.300),(.530,-.222)],n)
     d=np.r_[0,np.cumsum(np.hypot(*np.diff(path[:,:2],axis=0).T))]; L_=d[-1]
     tan=np.gradient(path[:,:2],axis=0); tan/=np.linalg.norm(tan,axis=1,keepdims=True); nor=np.c_[-tan[:,1],tan[:,0]]; tw=np.radians(74)*smooth(.16,.80,d/L_)      # it turns to show its pictures
     at=lambda s_,A_:np.array([np.interp(s_,d,A_[:,i]) for i in range(A_.shape[1])])
@@ -58,8 +58,8 @@ def emblem_film():
     while (k+1)*fp<m*pitch:                                                               # picture windows, each a warm still
         P=np.array([[on(k*fp+.008+(fp-.016)*u,z,.0032) for z in np.linspace(zs[2]+.004,zs[3]-.004,3)] for u in np.linspace(0,1,6)]); grid('pic',P,'frame',parent=g); k+=1
     for z in(-w/2,w/2): tube('edge',[on(s_,z) for s_ in np.linspace(0,m*pitch,120)],.0022,'thread',parent=g)
-    r.rotation_euler=(math.radians(12),0,math.radians(-31)); r.location=(-.045,0,.022)
-    rig(); return .98
+    r.rotation_euler=(math.radians(12),0,math.radians(-31)); r.location=(-.07,0,.03)
+    rig(); return 1.07
 def emblem_product():
     """a crate that is also the hexagon: black lacquer boards, brass straps and corner shoes, absinthe light in every seam, lid just lifted"""
     S_=.50; h=S_/2; M['lac']=mat('lac',(.020,.007,.017),.10,0,Coat_Weight=1.,Coat_Roughness=.03,Specular_IOR_Level=.7); M['inside']=mat('inside',(.30,.40,.06),.5,0,Emission_Color=(.60,1.,.02),Emission_Strength=9.); M['liner']=mat('liner',(.62,.70,.25),.45,.2)
@@ -92,7 +92,7 @@ def emblem_product():
     for sx in(-1,1): tube('strapv',[(sx*.0,-h-.0,0),(sx*.0,-h,.01)],.001,'brass',parent=body)
     lock=empty('lock',L,(0,-h-.004,-lidh/2+.018),(pi/2,0,0)); plate('hasp',[rrect(.090,.105,.018,8)],.016,.005,'bright',(0,0,.006),parent=lock); facet_star(.034,.012,.011,'chromeclean',(0,.004,.0145),0,lock)
     r.rotation_euler=(0,0,math.radians(-45)); r.location=(0,0,-.015)
-    rig(k=.9); area('fl',(-3.2,-.6,-2.2),(-.2,-.2,0),1.6,60,(1,.80,.66),1.0); area('fr',(3.2,-.6,-2.2),(.2,-.2,0),1.3,34,(1,.66,.48),1.0); c=bpy.context.scene.camera; el=math.radians(33); c.location=(0,-6*cos(el),6*sin(el)); c.rotation_euler=(Vector((0,0,.03))-c.location).to_track_quat('-Z','Y').to_euler(); return .93
+    rig(k=.9); area('fl',(-3.2,-.6,-2.2),(-.2,-.2,0),1.0,5,(1,.80,.66),.6); area('fr',(3.2,-.6,-2.2),(.2,-.2,0),.8,3,(1,.66,.48),.6); c=bpy.context.scene.camera; el=math.radians(33); c.location=(0,-6*cos(el),6*sin(el)); c.rotation_euler=(Vector((0,0,.03))-c.location).to_track_quat('-Z','Y').to_euler(); return .93
 def emblem_pop():
     """a mirror ball that was asked to be a star"""
     r=tilt('star'); g=empty('g',r,rot=(pi/2,0,0)); R,rr=.47,.185; tp=.135; rs=random.Random(3)
@@ -123,7 +123,7 @@ def emblem_pop():
     plate('rail',band(.0,-.022),.052,.006,'brass',parent=g)
     for sg in(1,-1): plate('lip',band(.030,.022),.0,.006,'bright',(0,0,sg*.022),parent=g)
     plate('web',band(.026,-.01),.034,.004,'brass',parent=g)
-    tube('n',[(x,y,0) for x,y in dense(offset(out,.034)+[offset(out,.034)[0]],.008)[:-1]],.0125,neon('pop',.80,2.2),True,parent=g,res=6)
+    tube('n',[(x,y,0) for x,y in dense(offset(out,.034)+[offset(out,.034)[0]],.008)[:-1]],.0125,neon('pop',.66,2.6),True,parent=g,res=6)
     cap=empty('cap',r,(0,0,R+.050)); lathe('c',rnd([(0,.052),(.018,.052),(.022,.046),(.030,.020),(.032,-.012),(.0,-.012)],.003),'bright',60,parent=cap); e=empty('lo',cap,(0,0,.066),(pi/2,0,0)); ring('loop',.017,0,.0052,'chrome',parent=e,n=40)
     r.rotation_euler=(math.radians(9),math.radians(-7),math.radians(-29)); r.location=(0,0,-.03)
     # a few hard little lamps so the tiles have something to argue about
@@ -139,7 +139,7 @@ def chrome_form(name,groups,m,parent=None,step=.0032,k=.020):
         for (p,r),(q,s) in zip(ch,ch[1:]) if len(ch)>1 else [(ch[0],ch[0])]:
             p,q=np.array(p,np.float32),np.array(q,np.float32); d=q-p; t=np.clip(((X-p[0])*d[0]+(Y-p[1])*d[1]+(Z-p[2])*d[2])/max(float(d@d),1e-9),0,1); e=np.sqrt((X-p[0]-t*d[0])**2+(Y-p[1]-t*d[1])**2+(Z-p[2]-t*d[2])**2)-(r+(s-r)*t); G_=e if G_ is None else smin(G_,e,.012)
         F=G_ if F is None else smin(F,G_,kk)
-    v,f,_,_=marching_cubes(F,0.,spacing=(step,)*3); v=v+lo; me=bpy.data.meshes.new(name); me.from_pydata(v.tolist(),[],f[:,::-1].tolist()); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); me.materials.append(M[m]); o=link(bpy.data.objects.new(name,me)); mo=o.modifiers.new('s','SMOOTH'); mo.factor=.5; mo.iterations=6
+    v,f,_,_=marching_cubes(F,0.,spacing=(step,)*3); v=v+lo; me=bpy.data.meshes.new(name); me.from_pydata(v.tolist(),[],f[:,::-1].tolist()); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); me.materials.append(M[m]); o=link(bpy.data.objects.new(name,me)); mo=o.modifiers.new('s','SMOOTH'); mo.factor=.5; mo.iterations=int(.075/step)
     if parent: o.parent=parent
     return o
 def smin(a,b,k): h=np.maximum(k-np.abs(a-b),0)/k; return np.minimum(a,b)-h*h*k*.25
@@ -161,18 +161,18 @@ def emblem_house():
         e=empty('c',g,(P0[0],y,P0[2])); e.rotation_euler=(0,math.radians(-a),0); e2=empty('c2',e,(0,0,.24),(pi/2,0,0)); playing_card(e2,cat)
     # palm to us, thumb across the front, two fingers out of sight behind the cards, two out to the side because he is showing off
     grp=[(.03,[((-.02,.085,-.52),.050),((-.03,.085,-.40),.054),((-.040,.090,-.285),.044)]),(.05,[((.0,.085,-.42),.050),((.025,.095,-.29),.043)]),(.05,[((.01,.085,-.43),.046),((.074,.088,-.325),.036)]),
-         (.045,[((-.035,.060,-.42),.052),((-.105,.012,-.345),.041),((-.108,-.048,-.270),.032),((-.062,-.068,-.205),.030),((-.012,-.062,-.158),.0225)]),
+         (.045,[((-.035,.060,-.42),.052),((-.108,.010,-.345),.045),((-.110,-.052,-.268),.036),((-.060,-.074,-.198),.0335),((-.004,-.068,-.146),.0255)]),
          (.018,[((-.03,.095,-.27),.030),((.01,.10,-.12),.027),((.03,.095,.02),.022)])]
-    ringf=[((.052,.090,-.312),.0300),((.165,.062,-.338),.0265),((.250,.022,-.292),.0225),((.292,-.006,-.222),.0165)]; pink=[((.066,.085,-.365),.0280),((.165,.050,-.432),.0235),((.246,.010,-.420),.0200),((.300,-.018,-.366),.0145)]
-    grp+=[(.016,ringf),(.016,pink)]; chrome_form('hand',grp,'chromeclean',g,.0030 if fin else .005)
-    for ch in(ringf,pink,[((-.105,.012,-.345),.041),((-.108,-.048,-.270),.032),((-.062,-.068,-.205),.030),((-.012,-.062,-.158),.0225)]):      # brass at the knuckles, as on the rest of him
+    ringf=[((.052,.090,-.316),.0345),((.165,.058,-.345),.0310),((.252,.016,-.300),.0275),((.296,-.014,-.226),.0205)]; pink=[((.066,.085,-.375),.0320),((.165,.046,-.446),.0280),((.248,.004,-.436),.0245),((.304,-.024,-.380),.0180)]
+    M['hand']=mat('hand',(.90,.88,.90),.09,1); grp+=[(.016,ringf),(.016,pink)]; chrome_form('hand',grp,'hand',g,.0026 if fin else .005)
+    for ch in(ringf,pink,[((-.108,.010,-.345),.045),((-.110,-.052,-.268),.036),((-.060,-.074,-.198),.0335),((-.004,-.068,-.146),.0255)]):      # brass at the knuckles, as on the rest of him
         for q in(1,2):
-            p,rad=ch[q]; d=(Vector(ch[q+1][0])-Vector(ch[q-1][0])).normalized(); e=empty('kn',g,p); e.rotation_euler=d.to_track_quat('Z','Y').to_euler(); lathe('kb',rnd([(rad*.9,-.0055),(rad*1.055,-.0055),(rad*1.055,.0055),(rad*.9,.0055)],.002),'bright',50,parent=e)
+            p,rad=ch[q]; d=(Vector(ch[q+1][0])-Vector(ch[q-1][0])).normalized(); e=empty('kn',g,p); e.rotation_euler=d.to_track_quat('Z','Y').to_euler(); lathe('kb',rnd([(rad*.9,-.0065),(rad*1.13,-.0065),(rad*1.13,.0065),(rad*.9,.0065)],.0025),'bright',50,parent=e)
     w=empty('w',g,(-.0175,.085,-.50),(math.radians(0),math.radians(2),0))
     for k in range(3): lathe('bell',rnd([(.050,-.006),(.061,-.006),(.061,.006),(.050,.006)],.003),'bright',80,(0,0,-.004-k*.014),parent=w)
-    lathe('cuff',rnd([(.058,-.040),(.084,-.040),(.090,-.046),(.092,-.104),(.060,-.104)],.004),'pearl',90,parent=w); lathe('slv',rnd([(.080,-.066),(.104,-.066),(.112,-.074),(.118,-.150),(.060,-.152),(.0,-.152)],.006),'velvetjacket',120,parent=w)
+    lathe('cuff',rnd([(.058,-.040),(.084,-.040),(.090,-.046),(.092,-.104),(.060,-.104)],.004),'pearl',90,parent=w); lathe('slv',rnd([(.080,-.066),(.104,-.066),(.112,-.074),(.115,-.122),(.060,-.124),(.0,-.124)],.006),'velvetjacket',120,parent=w)
     lathe('pip',rnd([(.100,-.063),(.108,-.063),(.110,-.070),(.100,-.071)],.002),'brass',90,parent=w); e=empty('lk',w,(.0,-.0925,-.056),(pi/2,0,0)); facet_star(.017,.0062,.008,'bright',(0,0,0),0,e)
-    r.rotation_euler=(math.radians(-6),0,math.radians(-20)); r.location=(-.02,0,.02); rig(k=.8); bpy.data.objects['front'].visible_glossy=False; return 1.12
+    r.rotation_euler=(math.radians(9),0,math.radians(-20)); r.location=(-.02,0,.02); rig(k=.8); area('pal',(-1.6,-3.0,-1.7),(0,0,-.3),1.5,34,(1,.90,.84),1.5); area('lo',(2.4,-2.2,-1.2),(0,0,-.3),.7,22,(1,.82,.66),1.6); return 1.09
 def fit(rgb,a,m=.022):
     """centre the object and fill the square, whatever the camera did"""
     ys,xs=np.where(a>.02); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; h,w=a.shape
@@ -182,6 +182,6 @@ def fit(rgb,a,m=.022):
 def go(cat):
     s=begin(.03,.9); setup_threads(); fr=globals()['emblem_'+cat](); s.cycles.max_bounces=8
     c=s.camera; c.data.lens=36*6/fr/1.0; c.data.sensor_width=36
-    p=f'{REN}emblem-{cat}_{"final" if fin else "draft"}.png'; shoot(p,RES,RES,64 if fin else 20,True,133 if fin else 50); rgb,a=load(p); rgb=bloom(grade(rgb,1.08,.14),a,amt=.30); rgb,a=fit(rgb,a); save(rgb,a,'emblem-'+cat,110,(RES,RES),86)
+    p=f'{REN}emblem-{cat}_{"final" if fin else "draft"}.png'; shoot(p,RES,RES,56 if fin else 20,True,112 if fin else 50); rgb,a=load(p); rgb=bloom(grade(rgb,1.08,.14),a,amt=.30); rgb,a=fit(rgb,a); save(rgb,a,'emblem-'+cat,110,(RES,RES),86)
 if __name__=='__main__':
     for n in which: go(n)
