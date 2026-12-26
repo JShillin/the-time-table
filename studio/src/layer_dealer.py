@@ -38,18 +38,26 @@ def shadow(path,mine,room,scale=.6):
     if lk: s.world.node_tree.links.new(lk,wd)
 def tame():
     """the room's overhead lamps bleach velvet shoulders; he gets his own light instead"""
-    for n,k in(('table',.42),('hair',.35),('dealer',.8)): l=bpy.data.objects[n]; l.data.energy*=k; l.visible_glossy=False
+    for n,k in(('table',.42),('hair',.35),('dealer',.8)): l=bpy.data.objects[n]; l.data.energy*=k; l.visible_glossy=False; l.data.color=(1,.78,.52)
+def flag(objs):
+    """keep the table, his jacket and the halo out of the chrome, as a photographer would with black card; only the painted dome, his own head and the shirt front reflect (his brows mirrored under themselves looked like a second pair of eyes)"""
+    for o in objs:
+        up=o.parent
+        while up and base(up)!='head': up=up.parent
+        if o.type in('EMPTY','CAMERA') or base(o)=='dome': continue
+        m=o.data.materials[0].name if o.type!='LIGHT' and o.data.materials and o.data.materials[0] else ''
+        if not (up and base(o) not in('brow','tache')) and not m.startswith('shirt'): o.visible_glossy=False
 if __name__=='__main__':
     sc,sm,out=float(sys.argv[1]),int(sys.argv[2]),sys.argv[3]; os.makedirs(out,exist_ok=True)
-    s=full_scene(nstools=0); room=list(s.objects); table=[o for o in room if base(o) in CUT]; hide_from_camera([o for o in room if o not in table]); holdout(table); master_camera(); studio_dome(); dealer_lights(); tame(); extra=list(s.objects)
+    s=full_scene(nstools=0); room=list(s.objects); table=[o for o in room if base(o) in CUT]; hide_from_camera([o for o in room if o not in table]); holdout(table); master_camera(); studio_dome(); dealer_lights(); tame(); flag(room); extra=list(s.objects)
     for pose in sys.argv[4:]:
         if pose=='face':                                                             # 640 square bust, close up, its own pixel space
-            N=640; camera((.10,-4.6,1.98),(.0,.05,1.795),142,(0,-.2,1.75),11); r=s.render; r.use_border=False; H,he=build_dealer(dealer_root(),pose='face'); mine=new_since(extra)
+            N=640; camera((.10,-4.6,1.98),(.0,.05,1.795),142,(0,-.2,1.75),11); r=s.render; r.use_border=False; H,he=build_dealer(dealer_root(),pose='face'); mine=new_since(extra); flag(mine)
             def near(p): r.resolution_x=r.resolution_y=N; bpy.context.view_layer.update(); c=world_to_camera_view(s,s.camera,Vector(p)); return [round(c.x*N,2),round((1-c.y)*N,2)]
             PROJ[0]=near; m=measure(H,he,pose); m['crop']=[0,0,N,N]; json.dump(m,open(f'{out}/face.json','w')); r.film_transparent=True; r.image_settings.color_mode='RGBA'; s.cycles.adaptive_threshold=.03; render(f'{out}/face.png',round(N*sc),round(N*sc),sm); PROJ[0]=project; master_camera()
             for o in mine: bpy.data.objects.remove(o)
             extra=list(s.objects); holdout(table); continue
-        H,he=build_dealer(dealer_root(),pose=pose,fine=sc>1); mine=new_since(extra); json.dump(measure(H,he,pose),open(f'{out}/{pose}.json','w')); vis=[o for o in mine if o.type!='EMPTY']
+        H,he=build_dealer(dealer_root(),pose=pose,fine=sc>1); mine=new_since(extra); flag(mine); json.dump(measure(H,he,pose),open(f'{out}/{pose}.json','w')); vis=[o for o in mine if o.type!='EMPTY']
         shoot(f'{out}/{pose}.png',sc,sm,crop=CROP,alpha=True,threshold=.03 if sc>1 else .06); shadow(f'{out}/{pose}_shadow.png',vis,room)
         for o in mine: bpy.data.objects.remove(o)
         bpy.data.orphans_purge()

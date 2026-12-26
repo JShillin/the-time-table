@@ -65,8 +65,8 @@ def body(root,st,h=.0014):
                 u=i/(n1-1); e=max(0,(u-.90)/.10); hu=(.0125+(hh-.0125)*step(u,.0,.78))*(1-.35*e**3); th_=(.0065+.0095*sin(min(1,u*1.02)*pi)**.7)*(1-e**3*.75)
                 for j in range(n2):
                     a=2*pi*j/n2; ca,sa=cos(a),sin(a); pl=.0024*sin(sa*7.5+lay)*(1-u)**.8*(ca>0); Q[i,j]=(sx*(.006+L_*u+.004*e*(1-abs(sa))),-.0925+dy-(th_*np.sign(ca)*abs(ca)**.8+pl)+.020*u*u,.566+tz*u*1.4+hu*np.sign(sa)*abs(sa)**.75+.006*u*u)
-            g('bow',Q,'absatin',wv=True,capv=True)
-    o=box('knot',(.027,.028,.031),(0,0,0),'absatin',.009,parent=root); o.location=Vector(tuple(st(np.array((0.,-.0965,.565)))))
+            g('bow',Q,'tie',wv=True,capv=True)
+    o=box('knot',(.027,.028,.031),(0,0,0),'tie',.009,parent=root); o.location=Vector(tuple(st(np.array((0.,-.0965,.565)))))
     # pin and pocket square
     e_=em('pin'); e_.location=tuple(on(.128,.372,.026)); e_.rotation_euler=(pi/2,0,D(24)); plate('pin',[star(.024,.0085)],.005,.0015,'brass',parent=e_); sphere('pinc',.0045,(0,0,.004),'halo',e_,seg=16)
     for i,(dx,dz,w_,tw_) in enumerate(((-.021,.036,.016,-.25),(.001,.054,.018,.05),(.022,.034,.015,.32))):
@@ -74,7 +74,7 @@ def body(root,st,h=.0014):
         for a in range(n1):
             u=a/(n1-1); wd=w_*(1-u)**.62
             for b in range(n2): v=b/(n2-1)*2-1; P[a,b]=front(np.array(x0+dx*(.55+.6*u)+v*wd+tw_*.02*u),np.array(z0-.004+dz*u),.009+.004*i+.007*(1-v*v)*(1-u*.6)-.004*u)
-        o=g('sq',P,'absatin'); m_=o.modifiers.new('s','SOLIDIFY'); m_.thickness=.0035
+        o=g('sq',P,'tie'); m_=o.modifiers.new('s','SOLIDIFY'); m_.thickness=.0035
     x=np.linspace(.143,.219,18); tube('welt',st(front(x,.276+(x-.180)*.12,.0085)),.0056,'satin',parent=root)
     z=np.linspace(.40,.415,4); return st
 # ---------- sleeves

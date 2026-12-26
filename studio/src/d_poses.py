@@ -13,12 +13,12 @@ POSES={
  'clip':dict(halo=(5,5),face='tune',head=(9,7,8,(0,-.02,-.012)),body=dict(pitch=9,roll=4,yaw=6,lift=(.0,.045),fwd=(.0,.03)),
    a=REST_A,b=dict(e=(.505,-.150,.455),w=(.348,-.205,.718),hand='point',fingers=(-.52,.26,.81),back=(.84,-.42,.35))),
  'think':dict(halo=(0,-7),face='doubt',head=(1,-11,12),body=dict(pitch=1,roll=-3,yaw=8,lift=(.0,.010)),
-   a=dict(e=(-.255,-.245,.225),w=(-.098,-.312,.522),hand='chin',fingers=(.80,.12,.55),back=(.22,-.90,-.30)),b=dict(e=(.395,-.120,.150),w=(.110,-.262,.170),hand='rest',fingers=(-1,-.10,.02),back=(.05,-.75,.65))),
+   a=dict(e=(-.275,-.225,.190),w=(-.128,-.290,.452),hand='cheek',fingers=(.22,.08,.97),back=(-.35,-.92,.10)),b=dict(e=(.395,-.120,.150),w=(.110,-.262,.170),hand='rest',fingers=(-1,-.10,.02),back=(.05,-.75,.65))),
  'reveal':dict(face='knowing',head=(-4,-6,-14),body=dict(pitch=1,roll=4,yaw=-6,lift=(.055,-.006)),
    a=dict(e=(-.495,-.105,.545),w=(-.470,-.225,.822),hand='card',fingers=(.10,-.10,1),back=(-.16,1,.12)),b=REST_B,card=(-.004,.132,-5)),
- 'win':dict(halo=(-7,5),face='grin',head=(-13,4,3,(0,.012,.006)),body=dict(pitch=-3,lift=(.050,.050)),
-   a=dict(e=(-.500,-.055,.440),w=(-.605,-.180,.722),hand='flat',fingers=(-.40,-.22,.88),back=(.30,.92,.42)),b=dict(e=(.500,-.055,.465),w=(.590,-.180,.765),hand='flat',fingers=(.34,-.22,.91),back=(-.30,.92,.42))),
+ 'win':dict(halo=(-7,5),face='laugh',head=(-13,4,3,(0,.012,.006)),body=dict(pitch=-3,lift=(.050,.050)),
+   a=dict(e=(-.470,-.060,.440),w=(-.548,-.190,.735),hand='flat',fingers=(-.32,-.22,.91),back=(.30,.92,.42)),b=dict(e=(.470,-.060,.465),w=(.538,-.190,.778),hand='flat',fingers=(.26,-.22,.93),back=(-.30,.92,.42))),
  'burn':dict(halo=(4,11),face='sorry',head=(3,12,-6,(.006,0,-.020)),body=dict(pitch=1,lift=(.058,.066)),
-   a=dict(e=(-.375,-.075,.205),w=(-.545,-.275,.300),hand='open',fingers=(-.86,-.40,.20),back=(.10,.42,-.9)),b=dict(e=(.375,-.075,.215),w=(.545,-.275,.325),hand='open',fingers=(.86,-.40,.24),back=(-.10,.42,-.9))),
+   a=dict(e=(-.352,-.085,.200),w=(-.462,-.300,.300),hand='open',fingers=(-.78,-.50,.24),back=(.10,.42,-.9)),b=dict(e=(.352,-.085,.210),w=(.462,-.300,.325),hand='open',fingers=(.78,-.50,.28),back=(-.10,.42,-.9))),
  'face':dict(face='smirk',head=(-1,6,11),halo=(2,3),body=dict(roll=1,yaw=-6,lift=(.0,.010)),a=REST_A,b=REST_B),   # the bust, for phones and the lobby
 }

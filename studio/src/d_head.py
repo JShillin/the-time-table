@@ -5,16 +5,18 @@ from d_sdf import *
 def cr(pts,n=60):
     """smooth curve through control points, evenly walked"""
     return spline(pts,n)
-# mouth: (x, upper lip z, lower lip z) from the viewer's left corner to the right corner. brow: per side (inner, middle, outer) lift in mm
+# mouth: a closed line of lip points (x,z) from the viewer's left corner to the right, with how far it parts; or, for a laugh, (x, upper lip z, lower lip z).
+# brow: per side (inner, middle, outer) lift in mm. cheek: which side the smile pushes up. He never shows teeth.
+def shut(pts,g=.0036): return [(x,z+g*w*.35,z-g*w*.65) for (x,z),w in zip(pts,(0,.75,1,1.05,.9,0) if pts[-1][1]>pts[0][1] else (0,.9,1.05,1,.75,0))]
 FACES={
- 'smirk':dict(m=[(-.027,-.0770,-.0780),(-.015,-.0765,-.0822),(.004,-.0755,-.0838),(.021,-.0700,-.0790),(.035,-.0595,-.0665),(.045,-.0465,-.0475)],bl=(0,0,-1),br=(3,9,4),cheek=(0,1),teeth=0),
- 'invite':dict(m=[(-.040,-.0610,-.0620),(-.028,-.0680,-.0790),(-.010,-.0715,-.0885),(.010,-.0710,-.0890),(.029,-.0655,-.0790),(.043,-.0560,-.0570)],bl=(4,7,2),br=(5,9,3),cheek=(1,1),teeth=1),
- 'sly':dict(m=[(-.043,-.0470,-.0480),(-.033,-.0600,-.0690),(-.017,-.0690,-.0830),(.002,-.0745,-.0850),(.017,-.0760,-.0820),(.028,-.0765,-.0775)],bl=(3,10,4),br=(-1,0,-1),cheek=(1,0),teeth=1),
- 'tune':dict(m=[(-.018,-.0745,-.0755),(-.009,-.0735,-.0800),(.003,-.0730,-.0820),(.015,-.0705,-.0795),(.027,-.0640,-.0700),(.036,-.0550,-.0560)],bl=(-3,2,2),br=(-3,3,3),cheek=(0,1),teeth=0),
- 'doubt':dict(m=[(-.035,-.0830,-.0840),(-.024,-.0770,-.0825),(-.008,-.0735,-.0800),(.008,-.0735,-.0795),(.021,-.0750,-.0805),(.031,-.0715,-.0725)],bl=(-3,-1,-1),br=(4,13,6),cheek=(0,0),teeth=0),
- 'knowing':dict(m=[(-.045,-.0450,-.0460),(-.034,-.0590,-.0700),(-.017,-.0685,-.0860),(.004,-.0725,-.0890),(.021,-.0710,-.0840),(.034,-.0660,-.0670)],bl=(5,12,6),br=(3,6,1),cheek=(1,1),teeth=1),
- 'grin':dict(m=[(-.049,-.0440,-.0450),(-.037,-.0560,-.0780),(-.014,-.0630,-.0985),(.014,-.0630,-.0985),(.037,-.0560,-.0780),(.049,-.0440,-.0450)],bl=(7,12,5),br=(7,12,5),cheek=(1,1),teeth=1),
- 'sorry':dict(m=[(-.034,-.0800,-.0810),(-.022,-.0745,-.0795),(-.004,-.0725,-.0785),(.014,-.0715,-.0780),(.030,-.0650,-.0705),(.041,-.0560,-.0570)],bl=(11,5,-5),br=(12,7,-3),cheek=(0,1),teeth=0),
+ 'smirk':dict(m=shut([(-.029,-.0790),(-.015,-.0782),(.003,-.0768),(.020,-.0715),(.035,-.0600),(.0465,-.0455)]),bl=(0,1,0),br=(4,9,5),cheek=(0,1)),
+ 'invite':dict(m=shut([(-.040,-.0655),(-.025,-.0735),(-.005,-.0765),(.018,-.0730),(.035,-.0620),(.0475,-.0475)]),bl=(5,7,3),br=(6,9,4),cheek=(.6,1)),
+ 'sly':dict(m=shut([(-.0465,-.0455),(-.035,-.0600),(-.020,-.0715),(-.003,-.0768),(.015,-.0782),(.029,-.0790)]),bl=(4,10,5),br=(0,1,0),cheek=(1,0)),
+ 'tune':dict(m=shut([(-.022,-.0775),(-.011,-.0768),(.003,-.0758),(.017,-.0722),(.029,-.0640),(.0385,-.0530)]),bl=(-1,3,2),br=(-1,4,3),cheek=(0,1)),
+ 'doubt':dict(m=shut([(-.034,-.0850),(-.022,-.0795),(-.007,-.0762),(.009,-.0752),(.023,-.0725),(.036,-.0635)]),bl=(-1,0,0),br=(5,13,7),cheek=(0,.5)),
+ 'knowing':dict(m=shut([(-.0490,-.0430),(-.037,-.0585),(-.021,-.0708),(-.002,-.0765),(.017,-.0768),(.032,-.0735)]),bl=(5,12,6),br=(4,6,2),cheek=(1,.4)),
+ 'laugh':dict(m=[(-.0385,-.0560,-.0570),(-.028,-.0620,-.0745),(-.009,-.0655,-.0870),(.014,-.0635,-.0880),(.034,-.0550,-.0735),(.0465,-.0425,-.0435)],bl=(7,11,5),br=(7,12,6),cheek=(1,1),band=1),
+ 'sorry':dict(m=shut([(-.034,-.0810),(-.021,-.0775),(-.005,-.0762),(.012,-.0755),(.028,-.0700),(.041,-.0585)]),bl=(11,6,-3),br=(12,8,-1),cheek=(0,.8)),
 }
 def surface_curve(C,pts,off=0,n=60):
     p=cr([(x,0,z) for x,z in pts],n); y=C.front(p[:,0],p[:,2]); p[:,1]=y+off; return p
@@ -26,44 +28,37 @@ def poly2(px,pz,X,Z):
         a,b,c=Z>=pz[i],Z<pz[j],ex*wz>ez*wx; s=np.where((a&b&c)|(~a&~b&~c),-s,s)
     return s*np.sqrt(d)
 def sculpt_head(face,h):
-    f=FACES[face]; C=Clay((-.105,-.150,-.150),(.105,.130,.150),h)
+    f=FACES[face]; C=Clay((-.110,-.150,-.150),(.110,.130,.150),h)
     C.ell((0,.016,.040),(.083,.104,.098),0)                                   # cranium
-    C.ell((0,-.012,-.030),(.0655,.082,.082),.03)                               # the face
+    C.ell((0,-.010,-.030),(.0725,.086,.084),.036)                             # the face, one long full curve like a car bonnet
     for s in(-1,1):
-        C.chain(cr([(s*.0500,.012,-.040),(s*.0490,-.010,-.076),(s*.0350,-.046,-.099),(s*.013,-.070,-.1125)],24),.0195,.022,inner=.004)   # jaw, square enough to trust
-        C.ell((s*.050,-.057,-.012),(.026,.025,.014),.024)                     # cheekbone
+        C.chain(cr([(s*.0535,.014,-.036),(s*.0525,-.010,-.070),(s*.0380,-.044,-.0965),(s*.013,-.068,-.1110)],24),.0205,.034,inner=.004)   # jaw
+        C.ell((s*.041,-.053,-.036),(.033,.034,.040),.044)                     # cheeks: full, no hollows
         ck=f['cheek'][(s+1)//2]
-        if ck: C.ell((s*.046,-.066,-.036+.004*ck),(.017,.014,.013),.020)      # the cheek the smile pushes up
-    C.ell((0,-.0815,-.115),(.0265,.0200,.0180),.014)                              # chin
-    C.ell((0,-.079,-.062),(.036,.020,.024),.022); C.ell((0,-.0710,-.0935),(.018,.0180,.014),.012)                              # muzzle
-    C.chain([(0,-.086,.040),(0,-.095,.010),(0,-.1125,-.029)],[.0100,.0098,.0112],.010); C.ell((0,-.1085,-.0335),(.0175,.0135,.0088),.008)   # nose, clean as a hood ornament
-    base=C.d.copy()
-    q=cr(f['m'],70); up=q[:,[0,1]]; lo=q[:,[0,2]]; t=np.linspace(0,1,70); env=np.sin(pi*np.clip(t*.94+.03,0,1))**.55
-    U=np.c_[up[:,0],C.front(up[:,0],up[:,1]+.005),up[:,1]+.0050]; L=np.c_[lo[:,0],C.front(lo[:,0],lo[:,1]-.0062),lo[:,1]-.0062]
-    C.chain(U+np.array([0,.0046,0]),.0052*env+.001,.012); C.chain(L+np.array([0,.0036,0]),.0082*env**1.5+.001,.014)   # lips
-    for s,e in((-1,0),(1,-1)):                                                  # dimples hook round the corners of the mouth
+        if ck: C.ell((s*.047,-.066,-.033+.004*ck),(.018*ck**.4,.0135,.013),.026)   # the cheek the smile pushes up
+    C.ell((0,-.0770,-.108),(.0290,.0205,.0230),.026)                          # chin
+    C.ell((0,-.0770,-.070),(.040,.021,.036),.026)                             # muzzle runs into the chin without a step
+    C.chain([(0,-.086,.040),(0,-.095,.010),(0,-.1125,-.029)],[.0100,.0098,.0112],.010); C.ell((0,-.1085,-.0335),(.0175,.0135,.0088),.010)   # nose, clean as a hood ornament
+    q=cr(f['m'],70); up=q[:,[0,1]]; lo=q[:,[0,2]]; t=np.linspace(0,1,70); env=np.sin(pi*np.clip(t*.94+.03,0,1))**.6; mx=(up[0,0]+up[-1,0])*.42; bow=np.exp(-((np.abs(up[:,0]-mx)-.0085)/.0065)**2)
+    U=np.c_[up[:,0],C.front(up[:,0],up[:,1]+.0050),up[:,1]+.0048+.0010*bow]; L=np.c_[lo[:,0],C.front(lo[:,0],lo[:,1]-.0068),lo[:,1]-.0068]
+    C.chain(U+np.array([0,.0030,0]),.0054*env+.0010,.0075); C.chain(L+np.array([0,.0042,0]),.0084*env**1.4+.0010,.0140)   # sculpted lips, the lower one fuller
+    for s,e in((-1,0),(1,-1)):                                                  # one soft dimple at a raised corner
         c=up[e]; k=f['cheek'][(s+1)//2]
-        if k: d=[(c[0]+s*.0025,c[1]+.0085),(c[0]+s*.0065,c[1]+.0015),(c[0]+s*.0050,c[1]-.0075)]; p=surface_curve(C,d,-.0008,16); C.chain(p,np.interp(np.linspace(0,1,16),[0,.5,1],[.0012,.0030,.0012]),.004,'-')
+        if k>=.8: d=[(c[0]+s*.0040,c[1]+.0085),(c[0]+s*.0085,c[1]+.0010),(c[0]+s*.0070,c[1]-.0090)]; p=surface_curve(C,d,-.0004,16); C.chain(p,np.interp(np.linspace(0,1,16),[0,.5,1],[.0010,.0026,.0010]),.0060,'-')
     lipped=C.d.copy()
     X,Z=C.ax[0][:,None],C.ax[2][None,:]; cut=poly2(np.r_[up[:,0],lo[::-1,0]],np.r_[up[:,1],lo[::-1,1]],X,Z)[:,None,:]
-    front=(C.ax[1]<-.03)[None,:,None]; C.d=np.where(front,smax(C.d,-np.maximum(cut,-(lipped+.014)),.0022),C.d).astype(F)
-    v,fc,n=C.skin(.7); inside=C.at(v,lipped)<-.0024; dark=inside[fc].sum(1)>=2
+    front=(C.ax[1]<-.03)[None,:,None]; C.d=np.where(front,smax(C.d,-np.maximum(cut,-(lipped+.014)),.0026),C.d).astype(F)
+    v,fc,n=C.skin(.7); inside=C.at(v,lipped)<-.0022; dark=inside[fc].sum(1)>=2
     # where things sit on the finished face
-    G_=Clay(C.lo,C.lo+C.h*(C.n-1),C.h); G_.d=lipped; ml=[]
-    zu=lambda x:np.interp(x,up[:,0],up[:,1]); c0=(up[0,1]+up[-1,1])/2
+    G_=Clay(C.lo,C.lo+C.h*(C.n-1),C.h); G_.d=lipped; ml=[]; zu=lambda x:np.interp(x,up[:,0],up[:,1])
     for s in(-1,1):
-        rise=f.get('tl',0) if s<0 else f.get('tr',0); g=lambda x:.55*(zu(np.clip(x,up[0,0],up[-1,0]))-zu(.0))
-        xs=np.array([.0030,.012,.024,.036,.0475]); zs=np.array([-.0510,-.0540,-.0560,-.0535,-.0470]); pts=[(s*x,z+g(s*x)*x/.036+rise*.001*(x/.0475)**2) for x,z in zip(xs,zs)]
-        ml.append(surface_curve(G_,pts,-.0008,40))
-    tz=None
-    if f['teeth']:
-        tz=[]
-        w=.0094; x0,x1=up[0,0],up[-1,0]; n_=int((x1-x0)/w)+1; mid=(0+(x0+x1)/2)/2
-        for i in range(-n_,n_+1):
-            x=(i+.5)*w; 
-            if x0+.002<x<x1-.002: z=np.interp(x,up[:,0],up[:,1]); tz.append((x,float(G_.front(x,z)),z))
-        tz=np.array(tz)
-    return [v,fc,n,dark.astype(np.int32),np.array(ml),tz if tz is not None else np.zeros((0,3))]
+        g=lambda x:.55*(zu(np.clip(x,up[0,0],up[-1,0]))-zu(.0))
+        xs=np.array([.0030,.012,.024,.036,.0475]); zs=np.array([-.0500,-.0530,-.0550,-.0525,-.0460]); ml.append(surface_curve(G_,[(s*x,z+g(s*x)*x/.036) for x,z in zip(xs,zs)],-.0008,40))
+    band=np.zeros((0,3))
+    if f.get('band'):                                                           # a laugh shows one smooth strip of smoky chrome, never teeth
+        x=np.linspace(up[0,0]*.86,up[-1,0]*.86,60); zt=zu(x)+.002; hb=.0085*np.sin(np.linspace(.10,pi-.10,60))**.6+.001; y=G_.front(x,zt-.003)+.0062
+        band=np.stack([np.stack([x,y+.0022*np.abs(w)**2,zt-hb*(.5+.5*w)*1.25],-1) for w in np.linspace(-1,1,14)],1).reshape(-1,3)
+    return [v,fc,n,dark.astype(np.int32),np.array(ml),band]
 def sculpt_tache(ml,h):
     lo=ml.reshape(-1,3).min(0)-.014; hi=ml.reshape(-1,3).max(0)+.014; C=Clay(lo,hi,h)
     for p in ml: C.chain(p,np.interp(np.linspace(0,1,len(p)),[0,.10,.35,.7,1],[.0030,.0052,.0060,.0040,.0008]),.0005)
@@ -100,15 +95,14 @@ def visor_xyz(U,V,off=0):
     return np.stack([x,y,z],-1)
 G=lambda x,s:np.exp(-(x/s)**2)
 def brow_pts(side,lift):
-    xs=np.array([.0125,.026,.042,.058,.0715]); z=np.array([.0675,.0735,.0760,.0720,.0625])+np.interp(np.arange(5),[0,2,4],lift)*.001
+    xs=np.array([.0125,.026,.042,.058,.0715]); z=np.array([.0700,.0745,.0755,.0715,.0625])+np.interp(np.arange(5),[0,2,4],lift)*.001
     p=cr([(side*x,0,q) for x,q in zip(xs,z)],40); a=np.abs(p[:,0]); th=np.arcsin(np.clip((a/.0905)**(2.45/2),0,1)); p[:,1]=-(.1065)*np.cos(th)**(2/2.45)-.001; return p
 def build_head(H,face='smirk',h=.0014,visor_strength=0,visor_image=None):
-    f=FACES[face]; v,fc,n,dark,ml,tz=cached(('head10',f,h),lambda:sculpt_head(face,h))
+    f=FACES[face]; v,fc,n,dark,ml,tz=cached(('head21',f,h),lambda:sculpt_head(face,h))
     solid('skull',(v,fc,n),[M['face'],M['mouth']],H,dark)
-    solid('tache',cached(('tache5',f,h),lambda:sculpt_tache(ml,h*.45)),[M['ink']],H)
+    solid('tache',cached(('tache6',f,h),lambda:sculpt_tache(ml,h*.45)),[M['ink']],H)
     solid('hair',cached(('hair7',h),lambda:sculpt_hair(h)),[M['hair']],H)
-    for i,(x,y,z) in enumerate(tz):                                             # real teeth, set behind the lip
-        o=box('tooth',(.00935,.007,.0150),(x,y+.0072,z-.0034+.0008*(abs(x)>.012)),'tooth',.0017,(0,x*2.2,x*7),H,4)
+    if len(tz): grid('band',tz.reshape(60,14,3),'smokeband',parent=H)
     # visor: black glass, no picture; the game lays its own light on it
     nu,nv=160,60; U=np.linspace(-1,1,nu)[:,None]*np.ones((1,nv)); V=np.ones((nu,1))*np.linspace(-1,1,nv)[None]; P=visor_xyz(U,V)
     if visor_strength and visor_image:
