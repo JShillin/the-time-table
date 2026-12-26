@@ -7,7 +7,7 @@
 2. In the room: `layer_dealer.py 1 12 outdir <poses>` (about 25 s a pose), finals `2 40` (about 3 min a pose). Give `face` as a pose for the bust.
 3. `d_export.py outdir <poses>` writes `art/`, `d_check.py out.png <poses>` shows them in place, `d_verify.py` tests the set. Drafts fail it on size by design.
 
-When a sculpt function changes, bump its cache name (`'head21'`, `'hand6'`, `'sleeve5'`) or the old mesh is reused. Changing a `FACES` entry is enough on its own.
+When a sculpt function changes, bump its cache name (`'head24'`, `'hand6'`, `'sleeve5'`) or the old mesh is reused. Changing a `FACES` entry is enough on its own.
 
 **Decisions worth knowing**
 - Chrome shows only a painted dome, his own head and his shirt front. The table, neon, jacket and halo are hidden from reflections (`flag` in `layer_dealer.py`): they made rings and pink noise on his cheeks. His brows are hidden too, because their mirror image looked like a second pair of eyes.

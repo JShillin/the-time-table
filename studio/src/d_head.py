@@ -16,7 +16,7 @@ FACES={
  'doubt':dict(m=shut([(-.034,-.0850),(-.022,-.0795),(-.007,-.0762),(.009,-.0752),(.023,-.0725),(.036,-.0635)]),bl=(-1,0,0),br=(5,13,7),cheek=(0,.5)),
  'knowing':dict(m=shut([(-.0490,-.0430),(-.037,-.0585),(-.021,-.0708),(-.002,-.0765),(.017,-.0768),(.032,-.0735)]),bl=(5,12,6),br=(4,6,2),cheek=(1,.4)),
  'laugh':dict(m=[(-.0385,-.0560,-.0570),(-.028,-.0620,-.0745),(-.009,-.0655,-.0870),(.014,-.0635,-.0880),(.034,-.0550,-.0735),(.0465,-.0425,-.0435)],bl=(7,11,5),br=(7,12,6),cheek=(1,1),band=1),
- 'sorry':dict(m=shut([(-.034,-.0810),(-.021,-.0775),(-.005,-.0762),(.012,-.0755),(.028,-.0700),(.041,-.0585)]),bl=(11,6,-3),br=(12,8,-1),cheek=(0,.8)),
+ 'sorry':dict(m=shut([(-.034,-.0810),(-.021,-.0775),(-.005,-.0762),(.012,-.0755),(.028,-.0700),(.041,-.0585)],g=.0029),bl=(11,6,-3),br=(12,8,-1),cheek=(0,.8)),
 }
 def surface_curve(C,pts,off=0,n=60):
     p=cr([(x,0,z) for x,z in pts],n); y=C.front(p[:,0],p[:,2]); p[:,1]=y+off; return p
@@ -58,7 +58,11 @@ def sculpt_head(face,h):
     if f.get('band'):                                                           # a laugh shows one smooth strip of smoky chrome, never teeth
         x=np.linspace(up[0,0]*.86,up[-1,0]*.86,60); zt=zu(x)+.002; hb=.0085*np.sin(np.linspace(.10,pi-.10,60))**.6+.001; y=G_.front(x,zt-.003)+.0062
         band=np.stack([np.stack([x,y+.0022*np.abs(w)**2,zt-hb*(.5+.5*w)*1.25],-1) for w in np.linspace(-1,1,14)],1).reshape(-1,3)
-    return [v,fc,n,dark.astype(np.int32),np.array(ml),band]
+    # how much of each point is lip, for the smoked tint: judged from the front, because the blend swells the skin past the lip itself
+    seg=lambda A,rad:np.min(np.stack([np.hypot(v[:,0]-q[0],v[:,2]-q[2])-w for q,w in zip(A,rad)]),0); D=np.where(v[:,1]<-.03,np.minimum(seg(U,.0052*env),seg(L,.0072*env**1.4)),1)
+    gap=(v[:,1]<-.03)&(v[:,0]>up[0,0])&(v[:,0]<up[-1,0])&(v[:,2]<np.interp(v[:,0],up[:,0],up[:,1])+.0025)&(v[:,2]>np.interp(v[:,0],lo[:,0],lo[:,1])-.0025); D=np.where(gap,-1,D)   # and the rims inside the opening, or they show as a white line
+    e=np.clip((.0006-D)/.0016,0,1); lip=e*e*(3-2*e)
+    return [v,fc,n,dark.astype(np.int32),np.array(ml),band,lip.astype(np.float32)]
 def sculpt_tache(ml,h):
     lo=ml.reshape(-1,3).min(0)-.014; hi=ml.reshape(-1,3).max(0)+.014; C=Clay(lo,hi,h)
     for p in ml: C.chain(p,np.interp(np.linspace(0,1,len(p)),[0,.10,.35,.7,1],[.0030,.0052,.0060,.0040,.0008]),.0005)
@@ -98,8 +102,8 @@ def brow_pts(side,lift):
     xs=np.array([.0125,.026,.042,.058,.0715]); z=np.array([.0700,.0745,.0755,.0715,.0625])+np.interp(np.arange(5),[0,2,4],lift)*.001
     p=cr([(side*x,0,q) for x,q in zip(xs,z)],40); a=np.abs(p[:,0]); th=np.arcsin(np.clip((a/.0905)**(2.45/2),0,1)); p[:,1]=-(.1065)*np.cos(th)**(2/2.45)-.001; return p
 def build_head(H,face='smirk',h=.0014,visor_strength=0,visor_image=None):
-    f=FACES[face]; v,fc,n,dark,ml,tz=cached(('head21',f,h),lambda:sculpt_head(face,h))
-    solid('skull',(v,fc,n),[M['face'],M['mouth']],H,dark)
+    f=FACES[face]; v,fc,n,dark,ml,tz,lip=cached(('head24',f,h),lambda:sculpt_head(face,h))
+    o=solid('skull',(v,fc,n),[M['face'],M['mouth']],H,dark); o.data.attributes.new('lip','FLOAT','POINT').data.foreach_set('value',np.asarray(lip,np.float32))
     solid('tache',cached(('tache6',f,h),lambda:sculpt_tache(ml,h*.45)),[M['ink']],H)
     solid('hair',cached(('hair7',h),lambda:sculpt_hair(h)),[M['hair']],H)
     if len(tz): grid('band',tz.reshape(60,14,3),'smokeband',parent=H)

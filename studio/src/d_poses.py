@@ -13,7 +13,7 @@ POSES={
  'clip':dict(halo=(5,5),face='tune',head=(9,7,8,(0,-.02,-.012)),body=dict(pitch=9,roll=4,yaw=6,lift=(.0,.045),fwd=(.0,.03)),
    a=REST_A,b=dict(e=(.505,-.150,.455),w=(.348,-.205,.718),hand='point',fingers=(-.52,.26,.81),back=(.84,-.42,.35))),
  'think':dict(halo=(0,-7),face='doubt',head=(1,-11,12),body=dict(pitch=1,roll=-3,yaw=8,lift=(.0,.010)),
-   a=dict(e=(-.275,-.225,.190),w=(-.128,-.290,.452),hand='cheek',fingers=(.22,.08,.97),back=(-.35,-.92,.10)),b=dict(e=(.395,-.120,.150),w=(.110,-.262,.170),hand='rest',fingers=(-1,-.10,.02),back=(.05,-.75,.65))),
+   a=dict(e=(-.285,-.225,.225),w=(-.150,-.285,.530),hand='cheek',fingers=(.20,.06,.97),back=(-.35,-.92,.10)),b=dict(e=(.395,-.120,.150),w=(.110,-.262,.170),hand='rest',fingers=(-1,-.10,.02),back=(.05,-.75,.65))),
  'reveal':dict(face='knowing',head=(-4,-6,-14),body=dict(pitch=1,roll=4,yaw=-6,lift=(.055,-.006)),
    a=dict(e=(-.495,-.105,.545),w=(-.470,-.225,.822),hand='card',fingers=(.10,-.10,1),back=(-.16,1,.12)),b=REST_B,card=(-.004,.132,-5)),
  'win':dict(halo=(-7,5),face='laugh',head=(-13,4,3,(0,.012,.006)),body=dict(pitch=-3,lift=(.050,.050)),

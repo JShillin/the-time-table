@@ -40,13 +40,13 @@ def tame():
     """the room's overhead lamps bleach velvet shoulders; he gets his own light instead"""
     for n,k in(('table',.42),('hair',.35),('dealer',.8)): l=bpy.data.objects[n]; l.data.energy*=k; l.visible_glossy=False; l.data.color=(1,.78,.52)
 def flag(objs):
-    """keep the table, his jacket and the halo out of the chrome, as a photographer would with black card; only the painted dome, his own head and the shirt front reflect (his brows mirrored under themselves looked like a second pair of eyes)"""
+    """keep the table, his jacket and the halo out of the chrome, as a photographer would with black card; only the painted dome, his own head and the shirt front reflect (his brows and hair mirrored in his forehead looked like a second pair of eyes and a row of beads)"""
     for o in objs:
         up=o.parent
         while up and base(up)!='head': up=up.parent
         if o.type in('EMPTY','CAMERA') or base(o)=='dome': continue
         m=o.data.materials[0].name if o.type!='LIGHT' and o.data.materials and o.data.materials[0] else ''
-        if not (up and base(o) not in('brow','tache')) and not m.startswith('shirt'): o.visible_glossy=False
+        if not (up and base(o) not in('brow','tache','hair')) and not m.startswith('shirt'): o.visible_glossy=False
 if __name__=='__main__':
     sc,sm,out=float(sys.argv[1]),int(sys.argv[2]),sys.argv[3]; os.makedirs(out,exist_ok=True)
     s=full_scene(nstools=0); room=list(s.objects); table=[o for o in room if base(o) in CUT]; hide_from_camera([o for o in room if o not in table]); holdout(table); master_camera(); studio_dome(); dealer_lights(); tame(); flag(room); extra=list(s.objects)

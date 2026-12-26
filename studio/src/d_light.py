@@ -1,7 +1,7 @@
 """Sterling's own light. A painted studio that only his polished parts can see (airbrushed chrome: bright sky, black horizon, warm floor), and rims that peel him off the room."""
 from lib import *
 def dealer_materials():
-    M['face']=mat('face',(.94,.92,.93),.085,1); M['hair']=mat('hair',(.70,.66,.70),.055,1); M['hand']=mat('hand',(.96,.94,.96),.20,.95)
+    M['face']=mat('face',(.94,.92,.93),.085,1); lipstick(M['face']); M['hair']=mat('hair',(.70,.66,.70),.055,1); M['hand']=mat('hand',(.96,.94,.96),.20,.95)
     M['ink']=mat('ink',(.006,.003,.006),.16,0,Coat_Weight=.35,Coat_Roughness=.05,Specular_IOR_Level=.35); M['mouth']=mat('mouth',(.010,.002,.005),.6,0,Specular_IOR_Level=.1)
     M['smokeband']=mat('smokeband',(.10,.075,.075),.24,1)
     M['tie']=mat('tie',(.50,.27,.095),.27,.75,Sheen_Weight=.15,Sheen_Roughness=.3,Sheen_Tint=(1,.85,.6))                      # champagne satin
@@ -9,11 +9,14 @@ def dealer_materials():
     M['visor']=mat('visor',(.004,.002,.004),.045,0,Coat_Weight=.6,Coat_Roughness=.015,Specular_IOR_Level=.35)
     M['cardface']=mat('cardface',(.010,.004,.010),.10,0,Specular_IOR_Level=.4)
     M['halo']=emit('halo',CHA,2.6)
+def lipstick(m,c=(.30,.205,.185)):
+    """smoked bronze chrome where the sculpt says lip; bare chrome lips under the lamps were pale enough to pass for teeth on a phone"""
+    t=m.node_tree; b=t.nodes['Principled BSDF']; a=t.nodes.new('ShaderNodeAttribute'); a.attribute_name='lip'; x=t.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; x.inputs[6].default_value=b.inputs['Base Color'].default_value; x.inputs[7].default_value=(*c,1); t.links.new(a.outputs['Fac'],x.inputs[0]); t.links.new(x.outputs[2],b.inputs['Base Color'])
 def studio_dome(centre=(0,0,1.55),r=2.1,strength=.86):
     w,h=1024,512; az=(np.arange(w)+.5)/w*2*pi-pi; el=(np.arange(h)+.5)/h*pi-pi/2; az,el=np.meshgrid(az,el); s=np.sin(el); G=lambda x,k:np.exp(-(x/k)**2)
     lerp=lambda x,p,c:np.stack([np.interp(x,p,[q[i] for q in c]) for i in range(3)],-1)
     # az 0 = straight out in front of him (the viewer), + = viewer's right
-    sky=lerp(s,[-1,-.70,-.36,-.215,-.185,-.05,.18,.42,.62,.80,1],[(.05,.018,.020),(.14,.052,.030),(.42,.19,.080),(.085,.030,.022),(.92,.62,.40),(.60,.47,.40),(.74,.62,.54),(1.38,1.14,.92),(.55,.36,.30),(.10,.045,.055),(.02,.01,.015)])
+    sky=lerp(s,[-1,-.70,-.36,-.215,-.185,-.05,.18,.42,.62,.80,1],[(.05,.018,.020),(.26,.13,.075),(.60,.36,.215),(.20,.095,.060),(.92,.62,.40),(.60,.47,.40),(.74,.62,.54),(1.38,1.14,.92),(.55,.36,.30),(.10,.045,.055),(.02,.01,.015)])
     side=.24+.95*G(az+.62,.75)+.42*G(az-.95,.42)                              # key from the viewer's left, a gap that shapes the nose, a softer fill
     img=sky*side[...,None]
     def strip(a,wd,c,lo=-.35,hi=.75): 
