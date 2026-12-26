@@ -48,6 +48,7 @@ room-win.webp
 stage.json
 sterling-burn.webp
 sterling-clip.webp
+sterling-face.webp
 sterling-idle.webp
 sterling-offer.webp
 sterling-pick.webp
