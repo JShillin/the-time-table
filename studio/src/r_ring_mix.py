@@ -17,4 +17,6 @@ ALL=dict(nP=(1,PER),nA=(1,ABS),nO=(1,ORC)); from functools import partial
 W=[partial(make,'table-ring',ALL),partial(make,'table-ring-dim',{},metal=.42)]
 if 'extra' in sys.argv:                                                   # one category at a time: its colour takes all three grooves
     W+=[partial(make,'table-ring-'+n,{q:(1 if q==own else .8,c) for q in ('nP','nA','nO')}) for n,c,own in (('film',PER,'nP'),('product',ABS,'nA'),('pop',ORC,'nO'))]
+if 'extra' in sys.argv or 'win' in sys.argv:                              # the jackpot: all three grooves champagne-gold, same gold as room-win
+    GLD=np.array((1.0,.56,.045)); win=partial(make,'table-ring-win',dict(nP=(1.25,GLD),nA=(1.25,GLD),nO=(1.25,GLD)),metal=.72); W=[win] if 'win' in sys.argv else W+[win]
 jobs(W)

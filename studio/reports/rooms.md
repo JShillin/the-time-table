@@ -1,6 +1,6 @@
 # Rooms: where it stands
 
-**Final:** five table rings with the 75 year ticks, six room plates, `galaxy.jpg`, `fore.webp`, `stage.json`.
+**Final:** six table rings (`table-ring-win` is gold) with the 75 year ticks, six room plates, `galaxy.jpg`, `fore.webp`, `stage.json`.
 **Waiting:** `lobby.webp` and `lobby-tall.webp` are still drafts with the old Sterling. Finals wait for the lead's approval of his new face.
 
 ## Lobby finals
