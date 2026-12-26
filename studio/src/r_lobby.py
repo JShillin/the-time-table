@@ -50,7 +50,7 @@ def visor_meter():
 def shot_wide():
     sterling('offer'); props()
     for x,y,n,m,sd in((.62,-.80,6,'enR',1),(.70,-.73,3,'enB',2),(-.93,.12,5,'enI',4)): stack(x,y,TOP,n,m,sd)
-    coupe((-.62,-.86,TOP)); bpy.data.objects['galaxy'].location=(11.6,0,-8.0); cx=-.90
+    bpy.data.objects['galaxy'].location=(11.6,0,-8.0); cx=-.90
     lens_box((cx,-2.05,1.45),math.radians(3),.97,-.47,2560/1440,1.8)
 def lens_box(loc,yaw,top,bottom,aspect,f):
     """a level camera with lens shift, set by the slopes at the top and bottom of the frame, so tall things stand straight"""
