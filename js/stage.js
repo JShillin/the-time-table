@@ -21,11 +21,15 @@ const ready=grab('list.txt','text').then(async t=>{const names=(t||'').split(/\s
 
 /* ---------- pictures: asked for only when listed, decoded before they are shown ---------- */
 // phones, tablets and televisions get smaller pictures and fewer layers: at full size the room alone fills more memory than a phone gives one page
-const LITE=!matchMedia('(hover:hover) and (pointer:fine)').matches,SMALL=/^(room|table-ring|galaxy|lobby|card-\w+-tall|sterling-(?!face))/;
+const LITE=/[?&]lite\b/.test(location.search)||!matchMedia('(hover:hover) and (pointer:fine)').matches,SMALL=/^(room|table-ring|galaxy|lobby|card-\w+-tall|sterling-(?!face))/;
+// WebKit keeps every layer at its laid-out size times the screen's density, whatever the camera does: so on a phone the plate is laid out at a quarter and the camera makes up for it
+const ZOOM=LITE?+(location.search.match(/zoom=([.\d]+)/)||[,.25])[1]:1;
 root.classList.toggle('lite',LITE);document.documentElement.classList.toggle('lite',LITE);
-const pool=new Map();
-function fetchPic(name){if(!pool.has(name)){const i=new Image();i.alt='';i.draggable=false;i.decoding='async';pool.set(name,new Promise(ok=>{i.onload=()=>ok(i);i.onerror=()=>ok(null)}));i.src=(LITE&&SMALL.test(name)?'art/s/':'art/')+name}return pool.get(name)}
+const pool=new Map(),where=name=>(LITE&&SMALL.test(name)?'art/s/':'art/')+name;
+function fetchPic(name){if(!pool.has(name)){const i=new Image();i.alt='';i.draggable=false;i.decoding='async';pool.set(name,new Promise(ok=>{i.onload=()=>ok(i);i.onerror=()=>ok(null)}));i.src=where(name)}const got=pool.get(name);if(LITE&&!/^chip/.test(name))got.then(()=>pool.delete(name));return got}      // a phone keeps no picture it is not showing
 const pic=name=>name&&have.has(name)?fetchPic(name).then(i=>i?i.decode().then(()=>i,()=>i):null):Promise.resolve(null);
+// taken off the stage: a phone hands the memory back now, not when the browser next tidies up
+const blank=c=>{c.width=c.height=0},scrap=e=>{if(!e)return;e.remove();if(!LITE)return;e.vis&&blank(e.vis.soft);for(const c of[e,...e.querySelectorAll('canvas,img')])c.localName=='canvas'?blank(c):c.localName=='img'&&c.removeAttribute('src')};
 const first=(...names)=>names.find(n=>have.has(n));
 
 /* ---------- perspective: any flat rectangle onto any four corners ---------- */
@@ -41,7 +45,7 @@ const polar=(r,deg)=>[-r*Math.sin(deg*T/360),-r*Math.cos(deg*T/360)];       // d
 
 /* ---------- the layers ---------- */
 root.replaceChildren();
-const world=el('s-world',root),lobby=el('s-lobby',root),lobbyIn=el('s-lobbyin',lobby),veil=el('s-veil',lobby),cam=el('s-cam',world),sway=el('s-sway',cam);
+const world=el('s-world',root),lobby=el('s-lobby',root),lobbyIn=el('s-lobbyin',lobby),veil=el('s-veil',lobby),cam=el('s-cam',world),sway=el('s-sway',cam);if(ZOOM!=1)sway.style.zoom=ZOOM;
 const gal=el('s-par',sway),galIn=el('s-gal',gal),life=el('s-life',galIn),night=el('s-night',gal);
 const room=el('s-par',sway),plates=el('s-plates',room),glow=canvas('s-glow',room,360,180),edges=['l','r'].map(d=>canvas('',el('s-edge s-e'+d,room),800,480)),dark=canvas('s-dark',room,234,146);
 // the ring is drawn in two halves: at the far side it is squashed fourteen times over, which sparkles unless that half is a small, well filtered copy
@@ -68,7 +72,7 @@ function frame(name,push=1){const b=sceneBox(),[l,t,r,d]=subject(name,b),VW=inne
  if(y>lid)y=lid;if(y+H*s<VH+mb&&H*s>=VH+mb-lid)y=VH+mb-H*s;
  if(x>-m&&W*s>=VW+2*m)x=-m;if(x+W*s<VW+m&&W*s>=VW+2*m)x=VW+m-W*s;
  return{s,x,y,b}}
-const css2=c=>`translate(${c.x.toFixed(2)}px,${c.y.toFixed(2)}px) scale(${c.s.toFixed(5)})`;
+const css2=c=>`translate(${c.x.toFixed(2)}px,${c.y.toFixed(2)}px) scale(${(c.s/ZOOM).toFixed(5)})`;
 let camAnim=null;
 function aim(name,ms=1200,ease='cubic-bezier(.6,.02,.18,1)',push=1){camName=name;const to=frame(name,push),same=Math.abs(to.s-C.s)<.0004&&Math.abs(to.x-C.x)<.6&&Math.abs(to.y-C.y)<.6;C=to;boxed=JSON.stringify(to.b)+innerWidth+innerHeight;cover(to);
  if(same)return;const from=getComputedStyle(cam).transform;cam.style.transform=css2(to);camAnim?.cancel();camAnim=null;
@@ -79,7 +83,7 @@ function cover(c){const x0=c.x,x1=c.x+W*c.s;const wide=x0>-90||x1<innerWidth+90;
 const toWindow=([x,y])=>[C.x+x*C.s,C.y+y*C.s];
 function look(){const b=sceneBox();if(JSON.stringify(b)+innerWidth+innerHeight!==boxed)aim(camName,boxed&&shown?700:0)}
 function camera(name,ms){
- if(name=='land'){const at=new DOMMatrix(getComputedStyle(cam).transform).a;full=true;aim('close',ms??160,'ease-out',at/frame('close').s*1.04);return}      // a punch-in from wherever the push had got to, then hold
+ if(name=='land'){const at=new DOMMatrix(getComputedStyle(cam).transform).a*ZOOM;full=true;aim('close',ms??160,'ease-out',at/frame('close').s*1.04);return}      // a punch-in from wherever the push had got to, then hold
  const f=!!view.hush&&name=='close',changed=f!==full;full=f;if(f){aim('close',changed?700:0,undefined,.94);wait(720).then(()=>full&&view.hush&&!landT&&aim('close',ms??2600,'cubic-bezier(.45,0,.3,1)',1.05))}else aim(name,ms??(changed?900:1200))}
 
 /* ---------- a little depth: the galaxy, the room, Sterling and the foreground slide by different amounts ---------- */
@@ -105,7 +109,7 @@ function makePlate(img){const p=el('s-plate');img.className='s-main';p.append(im
 async function changeRoom(){if(fading)return;const want=moodName,file=first(`room-${want}.webp`,'room-house.webp');if(want===moodShown)return;dimmer(want);
  if(plate?.dataset.file===file){moodShown=want;bloom(file);return}
  fading=true;const img=await pic(file);if(img){const p=makePlate(img),old=plate;p.dataset.file=file;plate=p;plates.append(p);
-  if(old&&!still)await p.animate([{opacity:0},{opacity:1}],{duration:hit()?200:want=='dim'?700:900,easing:hit()?'ease-out':'ease-in-out'}).finished.catch(()=>{});old?.remove();bloom(file)}
+  if(old&&!still)await p.animate([{opacity:0},{opacity:1}],{duration:hit()?200:want=='dim'?700:900,easing:hit()?'ease-out':'ease-in-out'}).finished.catch(()=>{});scrap(old);bloom(file)}
  moodShown=want;fading=false;if(moodName!==want)changeRoom()}
 function dimmer(want){root.dataset.mood=want;dark.style.opacity=want=='dim'&&!have.has('room-dim.webp')?1:0;}
 /* the neon of the plate, blurred into a glow that breathes with the band */
@@ -113,7 +117,7 @@ async function bloom(file){const img=await pic(file);if(!img)return;try{const w=
  c.globalCompositeOperation='source-over';c.clearRect(0,0,w,h);c.drawImage(img,0,0,w,h);const d=c.getImageData(0,0,w,h),a=d.data;
  for(let i=0;i<a.length;i+=4){const M=Math.max(a[i],a[i+1],a[i+2]),m=Math.min(a[i],a[i+1],a[i+2]),v=a[i+3]>200&&M>150&&M-m>90?(M-150)/105:0;if(rgb){a[i]=rgb[0];a[i+1]=rgb[1];a[i+2]=rgb[2]}a[i+3]=v*255}
  c.putImageData(d,0,0);const s=document.createElement('canvas');s.width=w/4;s.height=h/4;const k=s.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(glow,0,0,s.width,s.height);const t=document.createElement('canvas');t.width=w/10;t.height=h/10;const q=t.getContext('2d');q.drawImage(s,0,0,t.width,t.height);
- c.clearRect(0,0,w,h);c.imageSmoothingQuality='high';c.globalCompositeOperation='lighter';c.drawImage(s,0,0,w,h);c.drawImage(t,0,0,w,h);c.drawImage(t,0,0,w,h)}catch{}}
+ c.clearRect(0,0,w,h);c.imageSmoothingQuality='high';c.globalCompositeOperation='lighter';c.drawImage(s,0,0,w,h);c.drawImage(t,0,0,w,h);c.drawImage(t,0,0,w,h);blank(s);blank(t);if(LITE)img.removeAttribute('src')}catch{}}
 
 /* ---------- the year ring ---------- */
 const DEG=4.8,angleOf=y=>-(y-1955)*DEG,yearAt=a=>1955+((-a/DEG)%75+75)%75;     // 1955 to 2030; 1952 shares the place of 2027
@@ -127,7 +131,7 @@ function holdRing(){const a=ringNow();idleAnim?.cancel();idleAnim=null;setRing(a
 /* one ring picture at rest, two while they change over: dark tubes for the held breath, lit as it lands, the category's colour while they think */
 let ringShown=null,ringBusy=false,lamps=false;     // lamps: the ring has landed, so it is lit whatever the mood
 const ringFile=()=>first(moodName=='dim'?(lamps?'table-ring.webp':'table-ring-dim.webp'):`table-ring-${moodName}.webp`,'table-ring.webp');
-async function changeRing(){if(ringBusy)return;const f=ringFile();if(!f||f===ringShown)return;ringBusy=true;const img=await pic(f);if(img){img.className='s-ring';const far=canvas('s-ring',null,420,420),k=far.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(img,0,0,420,420);const old=[...rings.children,...ringsFar.children].filter(o=>o!==img),fade=old.length&&!still;rings.append(img);ringsFar.append(far);if(fade)await Promise.all([img,far].map(e=>e.animate([{opacity:0},{opacity:1}],{duration:hit()?180:700,easing:'ease-out'}).finished.catch(()=>{})));old.forEach(o=>o.remove())}ringShown=f;ringBusy=false;if(ringFile()!==f)changeRing()}
+async function changeRing(){if(ringBusy)return;const f=ringFile();if(!f||f===ringShown)return;ringBusy=true;const img=await pic(f);if(img){img.className='s-ring';const far=canvas('s-ring',null,420,420),k=far.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(img,0,0,420,420);const old=[...rings.children,...ringsFar.children].filter(o=>o!==img),fade=old.length&&!still;rings.append(img);ringsFar.append(far);if(fade)await Promise.all([img,far].map(e=>e.animate([{opacity:0},{opacity:1}],{duration:hit()?180:700,easing:'ease-out'}).finished.catch(()=>{})));old.forEach(scrap)}ringShown=f;ringBusy=false;if(ringFile()!==f)changeRing()}
 // from rest to full speed in a breath, a long slowing, a hair past, and back
 const ownEase=(()=>{const n=400,v=[0];let s=0;for(let i=1;i<=n;i++){const t=i/n;s+=Math.min(1,t/.14)**1.5*Math.max(0,1-t)**2.1;v.push(s)}const main=t=>{const x=clamp(t,0,1)*n,i=Math.min(n-1,x|0);return lerp(v[i],v[i+1],x-i)/s};
  return(t,hair)=>t<.86?main(t/.86)*(1+hair):1+hair*(Math.cos((t-.86)/.14*Math.PI)*.5+.5)})();
@@ -249,7 +253,7 @@ function halo(f){haloAt=f;for(const p of breath.children)drawHalo(p,f)}
 async function changePose(){if(changing)return;const want=poseName,n=poseFile(want);if(want===poseShown)return;
  if(cur?.dataset.pose===n){poseShown=want;nod(want);drawHand();return}
  changing=true;const img=await pic(`sterling-${n}.webp`);if(img){const p=makePose(img,n),old=cur;cur=p;breath.append(p);drawHalo(p,haloAt);drawHand();redrawVisor();
-  if(old){if(still)old.remove();else{dealer.classList.add('xf');nod(want);const o={duration:hit()?150:300,easing:'ease-in-out',fill:'both'},a=p.animate([{opacity:0},{opacity:1}],o),b=old.animate([{opacity:1},{opacity:0}],o);await b.finished.catch(()=>{});old.remove();a.cancel();dealer.classList.remove('xf')}}}
+  if(old){if(still)scrap(old);else{dealer.classList.add('xf');nod(want);const o={duration:hit()?150:300,easing:'ease-in-out',fill:'both'},a=p.animate([{opacity:0},{opacity:1}],o),b=old.animate([{opacity:1},{opacity:0}],o);await b.finished.catch(()=>{});scrap(old);a.cancel();dealer.classList.remove('xf')}}}
  poseShown=want;changing=false;if(poseName!==want)changePose()}
 // weight: he drops into every new pose and settles
 const NOD={win:[-14,1.02],burn:[8,.988],think:[4,.994],offer:[-6,1.008],pick:[-5,1.006],reveal:[-9,1.012],clip:[6,1.012]};
@@ -327,11 +331,11 @@ function drawTicks(){if(!ticks)return;const c=ticks.getContext('2d'),S=1400,k=S/
 function drawChase(){const c=chaser.getContext('2d'),k=512/2.5;c.clearRect(0,0,512,512);c.translate(256,256);for(let i=0;i<4;i++){c.save();c.rotate(i*T/4+T/128);const g=c.createRadialGradient(0,-.80*k,0,0,-.80*k,.19*k);g.addColorStop(0,'#fff6e8');g.addColorStop(.22,'#ffd2a0d8');g.addColorStop(.5,'#ff9a5470');g.addColorStop(1,'#ff7a3000');c.fillStyle=g;c.fillRect(-.2*k,-1*k,.4*k,.4*k);c.restore()}c.setTransform(1,0,0,1,0,0)}
 // everything else is fetched when the browser is idle, one at a time
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:3000}):setTimeout(f,400);let queued=false;
-function later(){if(queued)return;queued=true;const M=['film','product','pop'],L=['sterling-offer.webp','room-dim.webp','sterling-think.webp','sterling-pick.webp',...M.map(m=>`room-${m}.webp`),'sterling-reveal.webp','sterling-win.webp','sterling-burn.webp','room-win.webp','sterling-clip.webp',...M.map(m=>`card-${m}-tall.webp`),...M.map(m=>`table-ring-${m}.webp`)].filter(n=>have.has(n));const next=()=>{const n=L.shift();if(n)fetchPic(n).then(()=>idle(next))};idle(next)}
+function later(){if(queued)return;queued=true;const M=['film','product','pop'],L=['sterling-offer.webp','room-dim.webp','sterling-think.webp','sterling-pick.webp',...M.map(m=>`room-${m}.webp`),'sterling-reveal.webp','sterling-win.webp','sterling-burn.webp','room-win.webp','sterling-clip.webp',...M.map(m=>`card-${m}-tall.webp`),...M.map(m=>`table-ring-${m}.webp`)].filter(n=>have.has(n));const next=()=>{const n=L.shift();if(n)(LITE?fetch(where(n)).then(r=>r.blob()).catch(()=>{}):fetchPic(n)).then(()=>idle(next))};idle(next)}
 function showLobby(){if(root.dataset.view!='lobby'){root.dataset.view='lobby';shown=false;idleAnim?.cancel();idleAnim=null;setTimeout(()=>{if(root.dataset.view=='lobby')world.style.visibility='hidden'},900)}ready.then(lobbyArt).then(()=>idle(build))}
 async function showWorld(){if(root.dataset.view=='world')return;root.dataset.view='world';world.style.visibility='';await build();if(root.dataset.view!='world')return;aim(camName,0);shown=true;root.classList.add('up');
  if(!still)cam.animate([{transform:css2({s:C.s*.93,x:lerp(C.x,innerWidth/2,.07),y:lerp(C.y,innerHeight/2,.07)})},{transform:css2(C)}],{duration:1500,easing:'cubic-bezier(.16,.7,.2,1)'});
- if(target==null)idleRing();setTimeout(()=>{if(root.dataset.view=='world'){lobbyIn.replaceChildren();lobbyFile=null}},1100)}
+ if(target==null)idleRing();setTimeout(()=>{if(root.dataset.view=='world'){[...lobbyIn.children].forEach(scrap);lobbyFile=null}},1100)}
 
 /* ---------- what the game tells us ---------- */
 let state='',offerT=0,clipT=0,rz=0;

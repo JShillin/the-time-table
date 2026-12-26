@@ -71,3 +71,6 @@
 .lite .s-dark{display:none}
 .lite .s-night{width:488px;height:224px;transform:scale(10);transform-origin:0 0}
 .lite .s-fall{width:588px;height:150px;transform:scale(10);transform-origin:0 0;background:linear-gradient(180deg,#12081166 0,#120811f2 42px,#120811 70px)}
+/* each picture is its own layer, which costs only the picture; nothing around it moves on its own, and no blending that needs a second copy of the room */
+.lite .s-plate img,.lite .s-rot,.lite #stage .s-ring,#stage.lite .s-ring,.lite .s-pose img,.lite .s-pose canvas,.lite .s-galaxy,.lite .s-seat{will-change:transform!important}
+.lite .s-breath{animation:none}.lite .s-halo,.lite .s-visor,.lite .s-dealer.xf .s-pose{mix-blend-mode:normal!important}.lite .s-dealer.xf .s-breath{isolation:auto}.lite .s-edge{box-shadow:none}

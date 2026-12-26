@@ -110,7 +110,7 @@ function bar(pad){const t0=seats(),one=t0.length<2,order=pad?[me,...t0.map((t,i)
  $('tools').hidden=pad;if(!pad)paint($('tools'),`<button class="key tool" id="quit" aria-label="Lobby">${cap('Lobby',IC.door)}</button><i></i><button class="key tool" id="mu" aria-label="${Sound.muted?'Sound on':'Mute'}">${cap(Sound.muted?'Sound on':'Mute',Sound.muted?IC.mute:IC.sound)}</button>${document.fullscreenEnabled?`<button class="key tool" id="fs" aria-label="Full screen">${cap('Full screen',IC.full)}</button>`:''}`)}
 $('tools').onclick=e=>{const id=e.target.closest('button')?.id;if(id=='mu'){Sound.mute(!Sound.muted);render()}if(id=='fs')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Full screen isn’t available here'));if(id=='quit')S.phase=='over'?toLobby():$('leave').showModal()};
 // the four treasures
-const treasure=c=>`<span class="em ${c}"><img src="art/emblem-${PIC[c]}.webp" alt="" draggable="false" onload="this.parentNode.classList.add('on')" onerror="this.remove()"></span>`;
+const treasure=c=>`<span class="em ${c}"><img src="art/${document.documentElement.classList.contains('lite')?'s/':''}emblem-${PIC[c]}.webp" alt="" draggable="false" onload="this.parentNode.classList.add('on')" onerror="this.remove()"></span>`;
 function pick(open){$('cats').hidden=!open;if(!open)return;
  paint($('cats'),Object.keys(CATS).map(c=>`<button class="niche ${c}" data-c="${c}" ${left(c).length?'':'disabled'}><span class="glass">${treasure(c)}</span><b>${CATS[c]}</b>${left(c).length?'':'<small>All played</small>'}</button>`).join('')+`<button class="niche x dc" data-c="x"><span class="glass">${treasure('x')}</span><b>Dealer’s choice</b><small>+1 chip if right</small></button>`)}
 $('cats').onclick=e=>{const b=e.target.closest('button[data-c]');if(b&&!b.disabled){snap();act({t:'cat',c:b.dataset.c})}};
@@ -241,7 +241,7 @@ async function join(code){role='pad';document.documentElement.classList.add('han
  const link=()=>{if(p&&!p.destroyed)p.destroy();p=new Peer(cfg());p.on('open',()=>{const c=p.connect(pid(code),{reliable:true});c.on('open',()=>{up=c;try{const s=sessionStorage.tt;if(me==null&&s?.startsWith(code))me=+s.slice(4)}catch{}if(me!=null)c.send({t:'hi',team:me})});c.on('data',d=>{if(d?.S&&!drag){S=d.S;if(me!=null&&!S.teams[me])me=null;if(me==null&&S.phase!='lobby'){$('game').hidden=true;joinView()}else render()}});c.on('close',()=>{up=null;again()})});p.on('error',again)};link();
  addEventListener('visibilitychange',()=>{if(!document.hidden&&!up?.open)again()})}
 const code=location.hash.slice(1).toUpperCase();
-const soon=window.requestIdleCallback||(f=>setTimeout(f,900));addEventListener('load',()=>setTimeout(()=>soon(()=>['emblem-film','emblem-product','emblem-pop','emblem-house',...Object.keys(CATS).map(c=>'card-'+PIC[c]+(flat()?'-tall':''))].forEach(n=>{new Image().src='art/'+n+'.webp'})),1200));
+const soon=window.requestIdleCallback||(f=>setTimeout(f,900));addEventListener('load',()=>setTimeout(()=>soon(()=>['emblem-film','emblem-product','emblem-pop','emblem-house',...Object.keys(CATS).map(c=>'card-'+PIC[c]+(flat()?'-tall':''))].forEach(n=>{new Image().src='art/'+(/^emblem/.test(n)&&document.documentElement.classList.contains('lite')?'s/':'')+n+'.webp'})),1200));
 window.claude?.hot?.snapshot?.(()=>S);
 if(HOSTED&&/^[A-Z]{4}$/.test(code))join(code);else{const d=window.claude?.hot?.data;if(d?.teams){S=d}render()}
 }
