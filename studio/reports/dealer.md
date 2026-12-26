@@ -1,6 +1,6 @@
-# Sterling: where this stands (work in progress)
+# Sterling: how he is made
 
-**On the branch.** The owner has approved him. The source is final. The pictures in `art/` are half-size drafts (six with the final jaw, `idle`, `clip` and the bust one step older) until the full-size set lands: eight poses at 2000x1920 and `sterling-face.webp` at 640, with `art/sterling.json`.
+**On the branch.** Finished and approved by the owner. Eight poses at 2000x1920 (173 to 202 KB), `sterling-face.webp` at 640, and `art/sterling.json` with crop, visor, halo, ticks and card positions. All nine pass `d_verify.py` and `d_squint.py`.
 
 **How it works.** `d_sdf.py` sculpting kit, `d_head.py` head and `FACES` (mouth and brows per expression), `d_hand.py` hands, `d_body.py` jacket and cloth sleeves, `d_poses.py` poses, `d_light.py` materials, painted studio dome, rims. Needs `scikit-image scipy` in the Blender venv.
 1. Fast look, no room: `d_draft.py outdir .7 6 <poses>`; head only: `d_look.py out.png smirk 1.6 10`

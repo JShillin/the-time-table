@@ -15,7 +15,7 @@ def halo(parent,st,tip):
 def blank_card(parent,M4,side,lie,w=.185,h=.262):
     """a dark lacquer slab in a brass edge, lying on the palm; the face is left empty for the game. Its four face corners are kept on the empty"""
     cx,cy,tilt=lie; r=.018; e=link(bpy.data.objects.new('card',None)); e.parent=parent
-    m=M4@Matrix.Translation((side*cx*1.18,cy*1.18,-.0245))@Matrix.Rotation(pi,4,'Y')@Matrix.Rotation(D(tilt),4,'Z'); e.matrix_local=m     # local x right, y up, z out of the palm
+    m=M4@Matrix.Translation((side*cx*1.18,cy*1.18,-.0275))@Matrix.Rotation(pi,4,'Y')@Matrix.Rotation(D(tilt),4,'Z'); e.matrix_local=m     # local x right, y up, z out of the palm
     plate('cb',[rrect(w,h,r),rrect(w-.018,h-.018,r-.006)[::-1]],.0095,.0022,'brass',parent=e); plate('cf',[rrect(w-.016,h-.016,r-.006)],.0045,.0005,'cardface',parent=e); tube('cl',[(px,py,.0026) for px,py in rrect(w-.034,h-.034,.009)],.0010,'brass',True,parent=e)
     e['corners']=[c_ for px,py in((-w/2,h/2),(w/2,h/2),(w/2,-h/2),(-w/2,-h/2)) for c_ in(px,py,.004)]; return e
 def build_dealer(root,card=None,visor_strength=0,raise_arm=False,head_rot=None,pose=None,fine=True):
