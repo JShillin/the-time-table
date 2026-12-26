@@ -12,18 +12,12 @@
 <link rel="stylesheet" href="css/stage.css"><link rel="stylesheet" href="css/ui.css"><link rel="stylesheet" href="css/moments.css">
 </head><body>
 <div id="stage" aria-hidden="true"></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
- <linearGradient id="ce" x1=".12" y1="0" x2=".8" y2="1"><stop stop-color="#fff" stop-opacity=".62"/><stop offset=".3" stop-color="#fff" stop-opacity=".1"/><stop offset=".62" stop-color="#2a0a18" stop-opacity=".04"/><stop offset="1" stop-color="#2a0a18" stop-opacity=".5"/></linearGradient>
- <radialGradient id="cs" cx=".34" cy=".24" r=".85"><stop stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#2a0a18" stop-opacity=".34"/></radialGradient>
- <linearGradient id="br" x1="0" y1="0" x2="1" y2=".35"><stop stop-color="#7a4a1f"/><stop offset=".22" stop-color="#f3cd92"/><stop offset=".36" stop-color="#fff6e0"/><stop offset=".55" stop-color="#d79f5a"/><stop offset=".8" stop-color="#8c5a2a"/><stop offset="1" stop-color="#e0b071"/></linearGradient>
-</defs></svg>
-
 <main id="lobby" hidden><div class="in">
  <header class="mast">
   <h1 class="wordmark" aria-label="The Time Table"><span aria-hidden="true">The Time</span> <span aria-hidden="true">Table</span></h1>
-  <p><span>The dealer plays a clip.</span> <span>You decide when it came out.</span></p>
  </header>
  <div class="form">
+  <p class="pitch"><span>The dealer plays a clip.</span> <span>You decide when it came out.</span></p>
   <section class="who"><h2>Who’s at the table?</h2><button class="key slim" id="addTeam"></button><div id="teams"></div></section>
   <section class="win"><h2 id="winT">Cards to win</h2><div class="seg" id="target" role="group" aria-labelledby="winT"></div></section>
   <div class="go"><button id="start" class="key play hot"></button><button id="resume" class="key chrome" hidden></button></div>
@@ -41,7 +35,7 @@
  <div id="tools"></div>
  <div id="scene"></div>
  <section id="desk">
-  <div id="ask"><div id="say" aria-live="polite"></div><p id="sub"></p></div>
+  <div id="ask"><i class="rf"></i><div id="say" aria-live="polite"></div><p id="sub"></p><i class="rf"></i></div>
   <div id="cats" hidden></div>
   <div id="tray"><div id="ends"><span>Earlier</span><span id="whose"></span><span class="late">Later</span></div><div id="line"></div><div id="ends2" aria-hidden="true">Later</div></div>
   <div id="rack" hidden></div>

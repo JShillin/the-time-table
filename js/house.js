@@ -27,7 +27,7 @@ const SUITPATH=['M12 20.5C5 15 2.500 11.500 2.500 8.300 2.500 5.500 4.600 3.500 
 'M13.800 2 4.500 13.500h5.700L8.800 22l10.700-12.500h-6.300z'];
 const SUIT=SUITPATH.map(d=>`<svg class="suit" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`);
 /* a team's enamel chip, straight on. The sheen gradients live once in index.html (#ce, #cs) */
-const chip=(i,cls='')=>`<svg class="tok ${cls}" viewBox="0 0 100 104" style="color:${COL[i]}" aria-hidden="true"><ellipse cx="50" cy="55" rx="47" ry="47" fill="#0b040a"/><circle cx="50" cy="53" r="47" fill="currentColor"/><circle cx="50" cy="53" r="47" fill="#2a0f1c" opacity=".5"/><circle cx="50" cy="50" r="47" fill="currentColor"/><g fill="#33101f">${[0,60,120,180,240,300].map(a=>`<path d="M41.500 3.900A47 47 0 0 1 58.500 3.900L56.700 13.600A37 37 0 0 0 43.300 13.600z" transform="rotate(${a} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="47" fill="url(#ce)"/><circle cx="50" cy="50" r="33.500" fill="#4a2a14"/><circle cx="50" cy="49.600" r="33.500" fill="none" stroke="#ffe7b8" stroke-width="2.400"/><circle cx="50" cy="50" r="31" fill="currentColor"/><circle cx="50" cy="50" r="31" fill="url(#cs)"/><g transform="translate(26 26) scale(2)"><path d="${SUITPATH[i]}" fill="#fff" opacity=".55" transform="translate(0 .7)"/><path d="${SUITPATH[i]}" fill="#2a1020"/></g></svg>`;
+const chip=(i,cls='')=>`<img class="tok ${cls}" src="art/chip-${i}-face.webp" alt="" width="320" height="320" decoding="sync" draggable="false">`;   // a team's enamel chip
 
 /* ---------- small line icons, one weight ---------- */
 const ic=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -40,4 +40,3 @@ const IC={up:ic('<path d="M12 19V5M6 11l6-6 6 6"/>'),down:ic('<path d="M12 5v14M
 /* a key is a cap standing in a brass-lined well; the words sit on the cap */
 const cap=(txt,icon='')=>`<span class="cap">${icon}<span>${txt}</span></span>`;
 /* the clock's missing hand: stands in for art/prize.webp */
-const HAND='<path d="M50 3c4 9 7 20 7 29 0 5-2 9-4 12l2 40a5 5 0 1 1-10 0l2-40c-2-3-4-7-4-12 0-9 3-20 7-29z"/><circle cx="50" cy="84" r="9"/>';
