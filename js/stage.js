@@ -305,7 +305,7 @@ function ship(){const e=el('s-ship',life);e.innerHTML=SHIP;const y=330+Math.rand
 let lobbyFile=null,building=null;
 async function lobbyArt(){const tall=innerWidth/innerHeight<.8,f=tall?first('lobby-tall.webp','lobby.webp'):first('lobby.webp','lobby-tall.webp');if(!f||f===lobbyFile)return;lobbyFile=f;const i=await pic(f);if(!i||f!==lobbyFile)return;const p=el('s-key'),old=[...lobbyIn.children];p.append(i);p.dataset.file=f;lobbyIn.append(p);fitLobby();if(!still)await p.animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-out'}).finished.catch(()=>{});old.forEach(o=>o.remove())}
 // where he is in each lobby picture, as fractions of it: [middle, top of the halo, lowest part that matters, width of him]
-const LOBBY={'lobby.webp':[.7,.462,1,.3],'lobby-tall.webp':[.5,.322,.8,.4]};
+const LOBBY={'lobby.webp':[.7,.375,1,.3],'lobby-tall.webp':[.5,.268,.79,.4]};
 // he stands in whatever room the wordmark and the form leave: between them on a phone, beside them on a wide window
 function fitLobby(){const p=lobbyIn.lastChild,i=p?.firstChild;if(!i)return;const w=i.naturalWidth,h=i.naturalHeight,VW=innerWidth,VH=innerHeight,m=clamp(VW*.03,10,26),L=$('lobby'),up=L?.scrollTop||0,rect=q=>{const r=L?.querySelector(q)?.getBoundingClientRect();return r&&r.width>9?r:null},wm=rect('.wordmark'),fm=rect('.form'),[cx,top,foot,wide]=GEO.lobby?.[p.dataset.file]||LOBBY[p.dataset.file];
  let F=[0,0,VW,VH],kind='full';if(wm&&fm){const T=wm.bottom+up,ft=fm.top+up;if(ft>VH*.33)F=[-VW*.06,T+4,VW*1.06,Math.max(ft-10,T+90)],kind='above';else if(fm.left>VW*.3)F=[0,Math.max(T+6,VH*.36),fm.left,VH*.92],kind='left';else F=[fm.right,VH*.24,VW,VH*.93],kind='right'}
