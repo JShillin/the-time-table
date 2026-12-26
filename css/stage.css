@@ -65,3 +65,9 @@
 .s-card{position:absolute;left:0;top:0;transform-origin:0 0}
 .s-flag{position:absolute;z-index:2000;width:320px;height:117px;opacity:0;transform-origin:50% 90%}
 .s-fore img{position:absolute;left:0;top:0;width:2880px;height:1440px}
+/* phones, tablets and televisions: nothing the size of the room is kept as a layer of its own while it stands still */
+.lite .s-cam,.lite .s-par,.lite .s-galaxy,.lite .s-plate .s-main,.lite .s-glow,.lite .s-rot,.lite .s-ring,.lite .s-seat{will-change:auto!important}
+.lite .s-sway,.lite .s-gal,.lite .s-key img{animation:none}
+.lite .s-dark{display:none}
+.lite .s-night{width:488px;height:224px;transform:scale(10);transform-origin:0 0}
+.lite .s-fall{width:588px;height:150px;transform:scale(10);transform-origin:0 0;background:linear-gradient(180deg,#12081166 0,#120811f2 42px,#120811 70px)}

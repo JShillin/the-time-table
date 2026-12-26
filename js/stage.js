@@ -20,8 +20,11 @@ const ready=grab('list.txt','text').then(async t=>{const names=(t||'').split(/\s
  const[g,s]=await Promise.all([grab('stage.json','json'),grab('sterling.json','json')]);if(g?.table?.corners)GEO=g;if(s?.idle?.crop)POSES=s;solveTable()});
 
 /* ---------- pictures: asked for only when listed, decoded before they are shown ---------- */
+// phones, tablets and televisions get smaller pictures and fewer layers: at full size the room alone fills more memory than a phone gives one page
+const LITE=!matchMedia('(hover:hover) and (pointer:fine)').matches,SMALL=/^(room|table-ring|galaxy|lobby|card-\w+-tall|sterling-(?!face))/;
+root.classList.toggle('lite',LITE);document.documentElement.classList.toggle('lite',LITE);
 const pool=new Map();
-function fetchPic(name){if(!pool.has(name)){const i=new Image();i.alt='';i.draggable=false;i.decoding='async';pool.set(name,new Promise(ok=>{i.onload=()=>ok(i);i.onerror=()=>ok(null)}));i.src='art/'+name}return pool.get(name)}
+function fetchPic(name){if(!pool.has(name)){const i=new Image();i.alt='';i.draggable=false;i.decoding='async';pool.set(name,new Promise(ok=>{i.onload=()=>ok(i);i.onerror=()=>ok(null)}));i.src=(LITE&&SMALL.test(name)?'art/s/':'art/')+name}return pool.get(name)}
 const pic=name=>name&&have.has(name)?fetchPic(name).then(i=>i?i.decode().then(()=>i,()=>i):null):Promise.resolve(null);
 const first=(...names)=>names.find(n=>have.has(n));
 
@@ -119,7 +122,7 @@ const ringBlur=canvas('s-ring s-blur',rot,512,512),chaser=canvas('s-ring s-chase
 const setRing=a=>{A=a;for(const r of rots)r.style.transform=`rotate(${a.toFixed(3)}deg)`};
 const together=l=>({effect:l[0].effect,pause:()=>l.forEach(a=>a.pause()),play:()=>l.forEach(a=>a.play()),cancel:()=>l.forEach(a=>a.cancel())});
 function ringNow(){if(spin)return spin.at(now());if(idleAnim)return A-360*(idleAnim.effect.getComputedTiming().progress||0);return A}
-function idleRing(){if(still||idleAnim||spin||!shown||view.phase=='lobby')return;idleAnim=together(rots.map(r=>r.animate([{transform:`rotate(${A}deg)`},{transform:`rotate(${A-360}deg)`}],{duration:300000,iterations:Infinity})))}
+function idleRing(){if(still||LITE||idleAnim||spin||!shown||view.phase=='lobby')return;idleAnim=together(rots.map(r=>r.animate([{transform:`rotate(${A}deg)`},{transform:`rotate(${A-360}deg)`}],{duration:300000,iterations:Infinity})))}
 function holdRing(){const a=ringNow();idleAnim?.cancel();idleAnim=null;setRing(a);return a}
 /* one ring picture at rest, two while they change over: dark tubes for the held breath, lit as it lands, the category's colour while they think */
 let ringShown=null,ringBusy=false,lamps=false;     // lamps: the ring has landed, so it is lit whatever the mood

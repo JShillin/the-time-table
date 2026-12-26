@@ -291,3 +291,4 @@ input::placeholder{color:#cdb39c;opacity:1}
 /* the held breath before a reveal: the desk steps back and leaves the card */
 #desk::before,#desk::after,#tray::before,#line::before,#line::after,#tray{transition:opacity .5s}.mo-hush #desk::before,.mo-hush #desk::after,.mo-hush #tray::before,.mo-hush #line::before,.mo-hush #line::after{opacity:0}.mo-hush #tray{box-shadow:none}.hush:not(.pad) #ask,.hush #dare,.hush #acts{visibility:hidden}.mo-land #say{text-shadow:0 .06em 0 var(--velvet),0 0 .2em #000,0 .05em .6em #000,0 0 1.500em #000}.mo-land #sub{text-shadow:0 1px 2px #000,0 0 .8em #000}.mo-hush #ends2,.mo-hush #tools,.mo-hush .slot{opacity:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html.lite #join{--jp:url(../art/s/lobby-tall.webp) 50% -3.500rem/125vw auto}@media(orientation:landscape){html.lite #join{--jp:url(../art/s/lobby.webp) 50% 40%/cover}}
