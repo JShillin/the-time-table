@@ -7,7 +7,7 @@
 2. In the room: `layer_dealer.py 1 12 outdir <poses>` (about 25 s a pose), finals `2 40` (about 3 min a pose). Give `face` as a pose for the bust.
 3. `d_export.py outdir <poses>` writes `art/`, `d_check.py out.png <poses>` shows them in place, `d_verify.py` tests the set. Drafts fail it on size by design.
 
-When a sculpt function changes, bump its cache name (`'head27'`, `'hand6'`, `'sleeve5'`) or the old mesh is reused. Changing a `FACES` entry is enough on its own.
+When a sculpt function changes, bump its cache name (`'head29'`, `'hand6'`, `'sleeve5'`) or the old mesh is reused. Changing a `FACES` entry is enough on its own.
 
 **Decisions worth knowing**
 - The mouth is painted, not only sculpted: satin smoked bronze lips, a black line between them, soft shade from moustache to chin (`paint` in `sculpt_head`, colours in `lipstick`). Run `PLATES=<folder> d_squint.py renderdir out.png <poses>` after any change to it: it shrinks the head to 90 and 45 px and fails if anything there comes within 10 % of the cheeks.
