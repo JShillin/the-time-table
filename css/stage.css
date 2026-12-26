@@ -43,6 +43,7 @@
 .s-plane{position:absolute;left:0;top:0;width:1000px;height:1000px;transform-origin:0 0}
 .s-rot,.s-ringbox{position:absolute;inset:0;transform-origin:50% 50%}
 .s-rot{will-change:transform}
+.s-far,.s-near{position:absolute;left:0;width:1000px;overflow:hidden}.s-far{top:0;height:471px}.s-near{top:470px;height:530px}.s-far .s-rot{bottom:-529px}.s-near .s-rot{top:-470px}
 #stage .s-ring{position:absolute;left:0;top:0;width:1000px;height:1000px;will-change:transform}
 .s-blur,.s-chase{opacity:0}
 .s-notch{position:absolute;left:0;top:0;width:760px;height:440px;transform-origin:0 0}

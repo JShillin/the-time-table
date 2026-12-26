@@ -13,7 +13,7 @@ const canvas=(cls,parent,w,h)=>{const c=el(cls,parent,'canvas');c.width=w;c.heig
 let GEO={table:{half:1.25,corners:[[975.06,863.75],[1904.94,863.75],[2327.04,1324.28],[552.96,1324.28]]},riffRadius:.735,yearRadius:1.045,galaxy:{x:-357,y:-17,w:3594,h:1498}};
 let POSES={idle:{crop:[940,220,1940,1180],visor:{outline:[[1361,537],[1366,524],[1381,518],[1411,520],[1466,527],[1511,527],[1525,531],[1526,539],[1524,564],[1515,580],[1505,584],[1485,578],[1459,567],[1429,572],[1402,577],[1380,569],[1365,555]],quad:[[1378.83,523.72],[1523.64,534.55],[1521.19,570.43],[1375.88,560.04]]}}};
 // what art/ held when this was written, for the day list.txt does not load
-const KNOWN='sterling-pick.webp sterling-offer.webp sterling-clip.webp sterling-think.webp sterling-reveal.webp sterling-win.webp sterling-burn.webp card-film.webp card-pop.webp card-product.webp galaxy.jpg lobby.webp reflect.jpg room-house.webp stage.json sterling-idle.webp sterling.json table-ring.webp table-ring-dim.webp table-ring-film.webp table-ring-product.webp table-ring-pop.webp';
+const KNOWN='card-back-tall.webp card-film-tall.webp card-pop-tall.webp card-product-tall.webp chip-0.webp chip-1.webp chip-2.webp chip-3.webp chip-4.webp chip-5.webp galaxy.jpg lobby-tall.webp lobby.webp prize.webp room-dim.webp room-film.webp room-house.webp room-pop.webp room-product.webp room-win.webp stage.json sterling-burn.webp sterling-clip.webp sterling-idle.webp sterling-offer.webp sterling-pick.webp sterling-reveal.webp sterling-think.webp sterling-win.webp sterling.json table-ring-dim.webp table-ring-film.webp table-ring-pop.webp table-ring-product.webp table-ring.webp';
 let have=new Set(KNOWN.split(' '));
 const grab=(f,how)=>fetch('art/'+f).then(r=>r.ok?r[how]():null).catch(()=>null);
 const ready=grab('list.txt','text').then(async t=>{const names=(t||'').split(/\s+/).filter(n=>n&&n!='list.txt');if(names.length)have=new Set(names);
@@ -41,7 +41,8 @@ root.replaceChildren();
 const world=el('s-world',root),lobby=el('s-lobby',root),lobbyIn=el('s-lobbyin',lobby),veil=el('s-veil',lobby),cam=el('s-cam',world),sway=el('s-sway',cam);
 const gal=el('s-par',sway),galIn=el('s-gal',gal),life=el('s-life',galIn),night=el('s-night',gal);
 const room=el('s-par',sway),plates=el('s-plates',room),glow=canvas('s-glow',room,360,180),edges=['l','r'].map(d=>canvas('',el('s-edge s-e'+d,room),800,480)),dark=canvas('s-dark',room,234,146);
-const plane=el('s-plane',room),rot=el('s-rot',plane),rings=el('s-ringbox',rot),pool1=canvas('s-pool',room,410,150),fixed=el('s-par',room);
+// the ring is drawn in two halves: at the far side it is squashed fourteen times over, which sparkles unless that half is a small, well filtered copy
+const plane=el('s-plane',room),rots=['s-far','s-near',''].map(c=>el('s-rot',c?el(c,plane):plane)),ringsFar=el('s-ringbox',rots[0]),rings=el('s-ringbox',rots[1]),rot=rots[2],pool1=canvas('s-pool',room,410,150),fixed=el('s-par',room);
 const cast=el('s-par s-cast',sway),dealer=el('s-dealer',cast),breath=el('s-breath',dealer);
 const fore=el('s-par s-fore',sway),shade=el('s-shade',root);
 const P=1000;           // css size of the square that is mapped onto the tabletop
@@ -59,9 +60,9 @@ function subject(name,b){const tall=b.w<b.h*1.7,small=clamp((230-b.h)/130,0,1);
  if(name=='lean')return tall?[1000,285,1880,1130]:[1000,244,1880,1080];
  return tall?[770,256,2110,1412]:[620,246,2260,1412]}
 function frame(name,push=1){const b=sceneBox(),[l,t,r,d]=subject(name,b),VW=innerWidth,VH=!full&&b.y+b.h<innerHeight-30&&b.w>innerWidth*.8?b.y+b.h:innerHeight,m=14;let s=Math.min(b.w/(r-l),b.h/(d-t));      // VH: where the desk starts, or the bottom of the window
- const lid=b.y>20?b.y-12:-m,need=(VH+m-lid)/H;if(s<need&&(need/s<1.22||full))s=need;                 // a touch closer rather than run out of room at the bottom
+ const lid=b.y>20?b.y-12:-m,mb=VH<innerHeight?4:m,need=(VH+mb-lid)/H;if(s<need&&(need/s<1.22||full))s=need;                 // a touch closer rather than run out of room at the bottom
  s*=push;let x=b.x+b.w/2-(l+r)/2*s,y=b.y+b.h/2-(t+d)/2*s;
- if(y>lid)y=lid;if(y+H*s<VH+m&&H*s>=VH+m-lid)y=VH+m-H*s;
+ if(y>lid)y=lid;if(y+H*s<VH+mb&&H*s>=VH+mb-lid)y=VH+mb-H*s;
  if(x>-m&&W*s>=VW+2*m)x=-m;if(x+W*s<VW+m&&W*s>=VW+2*m)x=VW+m-W*s;
  return{s,x,y,b}}
 const css2=c=>`translate(${c.x.toFixed(2)}px,${c.y.toFixed(2)}px) scale(${c.s.toFixed(5)})`;
@@ -115,23 +116,24 @@ async function bloom(file){const img=await pic(file);if(!img)return;try{const w=
 const DEG=4.8,angleOf=y=>-(y-1955)*DEG,yearAt=a=>1955+((-a/DEG)%75+75)%75;     // 1955 to 2030; 1952 shares the place of 2027
 let A=0,spin=null,idleAnim=null,target=null;const heard={year:[]};
 const ringBlur=canvas('s-ring s-blur',rot,512,512),chaser=canvas('s-ring s-chase',rot,512,512),ticks=TICKS?canvas('s-ring',rot,1400,1400):null;
-const setRing=a=>{A=a;rot.style.transform=`rotate(${a.toFixed(3)}deg)`};
+const setRing=a=>{A=a;for(const r of rots)r.style.transform=`rotate(${a.toFixed(3)}deg)`};
+const together=l=>({effect:l[0].effect,pause:()=>l.forEach(a=>a.pause()),play:()=>l.forEach(a=>a.play()),cancel:()=>l.forEach(a=>a.cancel())});
 function ringNow(){if(spin)return spin.at(now());if(idleAnim)return A-360*(idleAnim.effect.getComputedTiming().progress||0);return A}
-function idleRing(){if(still||idleAnim||spin||!shown||view.phase=='lobby')return;idleAnim=rot.animate([{transform:`rotate(${A}deg)`},{transform:`rotate(${A-360}deg)`}],{duration:300000,iterations:Infinity})}
+function idleRing(){if(still||idleAnim||spin||!shown||view.phase=='lobby')return;idleAnim=together(rots.map(r=>r.animate([{transform:`rotate(${A}deg)`},{transform:`rotate(${A-360}deg)`}],{duration:300000,iterations:Infinity})))}
 function holdRing(){const a=ringNow();idleAnim?.cancel();idleAnim=null;setRing(a);return a}
 /* one ring picture at rest, two while they change over: dark tubes for the held breath, lit as it lands, the category's colour while they think */
 let ringShown=null,ringBusy=false,lamps=false;     // lamps: the ring has landed, so it is lit whatever the mood
 const ringFile=()=>first(moodName=='dim'?(lamps?'table-ring.webp':'table-ring-dim.webp'):`table-ring-${moodName}.webp`,'table-ring.webp');
-async function changeRing(){if(ringBusy)return;const f=ringFile();if(!f||f===ringShown)return;ringBusy=true;const img=await pic(f);if(img){img.className='s-ring';const old=[...rings.children];rings.append(img);if(old.length&&!still)await img.animate([{opacity:0},{opacity:1}],{duration:hit()?180:700,easing:'ease-out'}).finished.catch(()=>{});old.forEach(o=>o!==img&&o.remove())}ringShown=f;ringBusy=false;if(ringFile()!==f)changeRing()}
+async function changeRing(){if(ringBusy)return;const f=ringFile();if(!f||f===ringShown)return;ringBusy=true;const img=await pic(f);if(img){img.className='s-ring';const far=canvas('s-ring',null,420,420),k=far.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(img,0,0,420,420);const old=[...rings.children,...ringsFar.children].filter(o=>o!==img),fade=old.length&&!still;rings.append(img);ringsFar.append(far);if(fade)await Promise.all([img,far].map(e=>e.animate([{opacity:0},{opacity:1}],{duration:hit()?180:700,easing:'ease-out'}).finished.catch(()=>{})));old.forEach(o=>o.remove())}ringShown=f;ringBusy=false;if(ringFile()!==f)changeRing()}
 // from rest to full speed in a breath, a long slowing, a hair past, and back
 const ownEase=(()=>{const n=400,v=[0];let s=0;for(let i=1;i<=n;i++){const t=i/n;s+=Math.min(1,t/.14)**1.5*Math.max(0,1-t)**2.1;v.push(s)}const main=t=>{const x=clamp(t,0,1)*n,i=Math.min(n-1,x|0);return lerp(v[i],v[i+1],x-i)/s};
  return(t,hair)=>t<.86?main(t/.86)*(1+hair):1+hair*(Math.cos((t-.86)/.14*Math.PI)*.5+.5)})();
 function spinTo(year,ms=3000,o={}){spin?.stop();const from=holdRing(),to=angleOf(year);target=year;lamps=false;landT=0;halo(0);root.classList.remove('hit');if(ms>600)['room-win.webp','room-house.webp','table-ring.webp','table-ring-win.webp'].forEach(pic);plaque(null);notch.classList.remove('lit');changeRing();
- if(still){ms=clamp(ms,200,500);return new Promise(ok=>{let done=0;const end=()=>{if(done++)return;setRing(to);spin=null;landed(year);ok()};spin={at:()=>from,stop:end,skip:end};rot.animate([{opacity:1},{opacity:0,offset:.5},{opacity:1}],{duration:ms});setTimeout(()=>done||setRing(to),ms/2);setTimeout(end,ms)})}
+ if(still){ms=clamp(ms,200,500);return new Promise(ok=>{let done=0;const end=()=>{if(done++)return;setRing(to);spin=null;landed(year);ok()};spin={at:()=>from,stop:end,skip:end};plane.animate([{opacity:1},{opacity:0,offset:.5},{opacity:1}],{duration:ms});setTimeout(()=>done||setRing(to),ms/2);setTimeout(end,ms)})}
  let gap=((from-to)%360+360)%360,laps=o.turns??(ms>1800?2:ms>600?1:0);if(!laps&&gap>180)gap-=360;if(ms<=0){ms=220;if(gap>180)gap-=360;laps=0}
  const D=gap+360*laps,hair=Math.min(.02,2/Math.max(20,Math.abs(D))),ease=o.ease||(t=>ownEase(t,hair)),t0=now(),at=t=>from-D*ease(clamp((t-t0)/ms,0,1));
  return new Promise(ok=>{let done=0,last=Math.floor(yearAt(from)+.5);const N=clamp(Math.round(ms/22),12,140),keys=[],smear=[];for(let i=0;i<=N;i++){const t=i/N;keys.push({transform:`rotate(${(from-D*ease(t)).toFixed(3)}deg)`,offset:t});const v=Math.abs(ease(Math.min(1,t+.004))-ease(Math.max(0,t-.004)))*Math.abs(D)/(.008*ms)*1000;smear.push(clamp((v-150)/420,0,1))}
-  const T0={duration:ms,fill:'both'},fade=f=>smear.map((v,i)=>({opacity:f(v),offset:i/N})),anims=[rot.animate(keys,T0),ringBlur.animate(fade(v=>v*.95),T0),rings.animate(fade(v=>1-v*.88),T0)];if(ticks)anims.push(ticks.animate(fade(v=>1-v),T0));
+  const T0={duration:ms,fill:'both'},fade=f=>smear.map((v,i)=>({opacity:f(v),offset:i/N})),anims=[...rots.map(r=>r.animate(keys,T0)),ringBlur.animate(fade(v=>v*.95),T0),...[rings,ringsFar].map(r=>r.animate(fade(v=>1-v*.88),T0))];if(ticks)anims.push(ticks.animate(fade(v=>1-v),T0));
   try{anims.forEach(a=>a.startTime=t0)}catch{}
   const end=land=>{if(done++)return;clearTimeout(timer);const a=at(now());spin=null;setRing(land?to:a);anims.forEach(x=>x.cancel());if(land)landed(year);ok()};
   const timer=setTimeout(()=>end(true),ms);
@@ -302,13 +304,13 @@ function ship(){const e=el('s-ship',life);e.innerHTML=SHIP;const y=330+Math.rand
 /* ---------- putting the picture up ---------- */
 let lobbyFile=null,building=null;
 async function lobbyArt(){const tall=innerWidth/innerHeight<.8,f=tall?first('lobby-tall.webp','lobby.webp'):first('lobby.webp','lobby-tall.webp');if(!f||f===lobbyFile)return;lobbyFile=f;const i=await pic(f);if(!i||f!==lobbyFile)return;const p=el('s-key'),old=[...lobbyIn.children];p.append(i);p.dataset.file=f;lobbyIn.append(p);fitLobby();if(!still)await p.animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-out'}).finished.catch(()=>{});old.forEach(o=>o.remove())}
-// where he is in each lobby picture, as fractions of it: [middle, top of the halo, foot of the table's edge, width of the table]
-const LOBBY={'lobby.webp':[.4975,.415,.828,.325],'lobby-tall.webp':[.5,.33,.66,.8]};
+// where he is in each lobby picture, as fractions of it: [middle, top of the halo, lowest part that matters, width of him]
+const LOBBY={'lobby.webp':[.7,.462,1,.3],'lobby-tall.webp':[.5,.322,.8,.4]};
 // he stands in whatever room the wordmark and the form leave: between them on a phone, beside them on a wide window
-function fitLobby(){const p=lobbyIn.lastChild,i=p?.firstChild;if(!i)return;const w=i.naturalWidth,h=i.naturalHeight,VW=innerWidth,VH=innerHeight,m=26,L=$('lobby'),up=L?.scrollTop||0,rect=q=>{const r=L?.querySelector(q)?.getBoundingClientRect();return r&&r.width>9?r:null},wm=rect('.wordmark'),fm=rect('.form'),[cx,top,foot,wide]=GEO.lobby?.[p.dataset.file]||LOBBY[p.dataset.file];
- let F=[0,0,VW,VH],kind='full';if(wm&&fm){const T=wm.bottom+up,ft=fm.top+up;if(ft>VH*.33)F=[-VW*.06,T+4,VW*1.06,Math.max(ft-10,T+90)],kind='above';else if(fm.left>VW*.3)F=[0,Math.max(T+6,VH*.38),fm.left,VH*.92],kind='left';else F=[fm.right,VH*.24,VW,VH*.93],kind='right'}
- let s=Math.min((F[3]-F[1])/((foot-top)*h),(F[2]-F[0])/(wide*w)),X=(F[0]+F[2])/2,Y=(F[1]+F[3])/2;if(kind=='right'||kind=='full')s=Math.max(s,(VW+2*m)/w,(VH+2*m)/h);else s=Math.max(s,kind=='above'?(VW+2*m)/w:0);
- let x=X-cx*w*s,y=Y-(top+foot)/2*h*s;if(kind=='above')y=F[1]-top*h*s;if(y>-m)y=-m;if(x>-m)x=-m;if(kind=='right'||kind=='full'){x=Math.max(x,VW+m-w*s);y=Math.max(y,VH+m-h*s)}
+function fitLobby(){const p=lobbyIn.lastChild,i=p?.firstChild;if(!i)return;const w=i.naturalWidth,h=i.naturalHeight,VW=innerWidth,VH=innerHeight,m=clamp(VW*.03,10,26),L=$('lobby'),up=L?.scrollTop||0,rect=q=>{const r=L?.querySelector(q)?.getBoundingClientRect();return r&&r.width>9?r:null},wm=rect('.wordmark'),fm=rect('.form'),[cx,top,foot,wide]=GEO.lobby?.[p.dataset.file]||LOBBY[p.dataset.file];
+ let F=[0,0,VW,VH],kind='full';if(wm&&fm){const T=wm.bottom+up,ft=fm.top+up;if(ft>VH*.33)F=[-VW*.06,T+4,VW*1.06,Math.max(ft-10,T+90)],kind='above';else if(fm.left>VW*.3)F=[0,Math.max(T+6,VH*.36),fm.left,VH*.92],kind='left';else F=[fm.right,VH*.24,VW,VH*.93],kind='right'}
+ let s=Math.min((F[3]-F[1])/((foot-top)*h),(F[2]-F[0])/(wide*w)),X=(F[0]+F[2])/2,Y=(F[1]+F[3])/2;if(kind=='right'||kind=='full')s=Math.max(s,(VW+2*m)/w,(VH+2*m)/h);else s=kind=='above'?Math.max(s,(VW+2*m)/w):(VH+m-F[1])/((1-top)*h);
+ let x=X-cx*w*s,y=Y-(top+foot)/2*h*s;if(kind!='right'&&kind!='full')y=F[1]-top*h*s;if(y>-m)y=-m;if(x>-m)x=-m;if(kind=='right'||kind=='full'){x=Math.max(x,VW+m-w*s);y=Math.max(y,VH+m-h*s)}
  Object.assign(p.style,{width:w+'px',height:h+'px',transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(5)})`});
  const R=x+w*s,B=y+h*s,g=[];if(B<VH+m)g.push(`linear-gradient(180deg,#12081100 ${Math.min(F[3]-6,B-90)}px,#120811 ${B-16}px)`);if(R<VW+m)g.push(`linear-gradient(90deg,#12081100 ${Math.min(F[2],R-120)}px,#120811 ${R-16}px)`);veil.style.background=g.join()||'none'}
 function build(){return building??=ready.then(async()=>{world.dataset.on='1';const[g]=await Promise.all([pic('galaxy.jpg'),changeRoom(),changeRing(),changePose()]);
@@ -347,4 +349,4 @@ let before=null;function clip(on){clearTimeout(clipT);if(on){before=[poseName,vi
 addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(view.phase=='lobby'){lobbyArt();fitLobby();return}aim(camName,0);seatEls.forEach(putSeat)})});
 if(window.ResizeObserver){if($('scene'))new ResizeObserver(()=>{if(shown)look()}).observe($('scene'));const f=document.querySelector('#lobby .form'),o=new ResizeObserver(()=>view.phase=='lobby'&&fitLobby());f&&o.observe(f);document.fonts?.ready.then(()=>view.phase=='lobby'&&fitLobby())}
 return{update,mood,pose,visor,spinTo,camera,beat,visorRect,clip,seat,hand,run,ringYear:()=>yearAt(ringNow()),year:()=>Math.round(yearAt(ringNow())),skip:()=>spin?.skip(),ready,has:n=>have.has(n),on:(n,f)=>{(heard[n]??=[]).push(f)},
- _debug:{comet,ship,vis,settleOn,lost(){const c=cur.vis.cells,m=[vis.mode,vis.text,vis.old,vis.swap];let worst=0,which='',sum=0;for(let y=1952;y<=2025;y++){vis.mode='text';vis.text=String(y);vis.old='';vis.swap=0;let n=0;for(const k of lit(1e6).keys())if(!c.has(k))n++;sum+=n;if(n>worst){worst=n;which=y}}[vis.mode,vis.text,vis.old,vis.swap]=m;const q=[...c.values()][60];return JSON.stringify({worst,which,sum,cw:+(q[2]/VQ).toFixed(2),ch:+(q[3]/VQ).toFixed(2)})},get C(){return C}}}})();
+ _debug:{comet,ship,vis,settleOn,get C(){return C}}}})();
