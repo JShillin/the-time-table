@@ -8,7 +8,7 @@ def numeral_brass():
     mr=N('ShaderNodeMapRange'); mr.inputs[1].default_value=-.030; mr.inputs[2].default_value=.030; L(sp.outputs[1],mr.inputs[0]); r=N('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=0; e[0].color=(.55,.23,.045,1); e[1].position=1; e[1].color=(1,.76,.40,1)
     for p,c in((.34,(.84,.44,.12)),(.50,(1,.62,.24)),(.56,(1,.84,.52))): x=e.new(p); x.color=(*c,1)
     L(mr.outputs[0],r.inputs[0]); L(r.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=1.35; L(r.outputs[0],b.inputs['Base Color']); return m
-def build_inlay(neon=('nP','nO','nA'),ink='inlay',yw=1.5,yh=2.15):
+def build_inlay(neon=('nP','nO','nA'),ink='inlay',yw=1.5,yh=2.0):
     """everything that turns: riff trough and tubes, two ring tubes, years, stars, brass lines. Names kept stable."""
     M['inlay']=numeral_brass(); M['trough']=wear(mat('trough',(.016,.007,.014),.22,0,Coat_Weight=.6,Coat_Roughness=.1),.15,.35,8)
     lh,r0,sw=.040,.020,2*pi/64*.86; out=[]
@@ -28,11 +28,13 @@ def build_inlay(neon=('nP','nO','nA'),ink='inlay',yw=1.5,yh=2.15):
         w=.0105; pr=[(rg-w,TOP),(rg-w+.0006,TOP-.008),(rg-w+.004,TOP-.0115),(rg+w-.004,TOP-.0115),(rg+w-.0006,TOP-.008),(rg+w,TOP)]; lathe('trough',pr,'trough',360)
         for q in(-1,1): ring('trlip',rg+q*(w+.0012),TOP+.0004,.0017,'brass',n=360)
         ring(nm,rg,TOP-.0045,.0052,n,n=360)
-    ys=list(range(1955,2026,5))
+    ys=list(range(1955,2026,5)); YR,step=1.033,2*pi/75                                  # a hair inside yearRadius, to leave the ticks their own track
     for i,y in enumerate(ys):
-        a=2*pi*i/len(ys)+pi; o=text('yr',str(y),'Shrikhand-Regular',.088,ink,.0016,.0017,(1.045*sin(a),1.045*cos(a),TOP+.0012),(0,0,-a+pi)); o.scale=(yw,yh,1); o.data.resolution_u=24; o.data.space_character=1.03
-        a2=a+pi/len(ys); plate('st',[star(.030,.0085)],.003,.0008,ink,(1.045*sin(a2),1.045*cos(a2),TOP+.001),(0,0,-a2))
-    for r in(.952,1.138): ring('br',r,TOP+.0005,.0016,'brass',n=360)
+        a=2*pi*i/len(ys)+pi; o=text('yr',str(y),'Shrikhand-Regular',.088,ink,.0016,.0017,(YR*sin(a),YR*cos(a),TOP+.0012),(0,0,-a+pi)); o.scale=(yw,yh,1); o.data.resolution_u=24; o.data.space_character=1.03
+        a2=a+pi/len(ys); plate('st',[star(.030,.0085)],.003,.0008,ink,(YR*sin(a2),YR*cos(a2),TOP+.001),(0,0,-a2))
+    for i in range(75):                                                                  # one tick a year, 1955 at the front, clockwise from above; the fives sit on their labels
+        a=step*i+pi; r0,r1,w=(1.101,1.143,.0115) if i%5==0 else (1.114,1.143,.0070); r=(r0+r1)/2; plate('tk',[rrect(w,r1-r0,w*.42,4)],.003,.0009,ink,(r*sin(a),r*cos(a),TOP+.0012),(0,0,-a))
+    for r in(.946,1.146): ring('br',r,TOP+.0005,.0016,'brass',n=360)
 def build_table(cards=True,inlay=True):
     """a clock with years where the hours go; the dealer stands where the hands would be. inlay=False leaves the top bare for the spinning ring"""
     lathe('tabletop',[(.50,TOP),(1.22,TOP)],'lacquer',240)
