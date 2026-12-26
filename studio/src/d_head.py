@@ -61,7 +61,7 @@ def sculpt_head(face,h):
     inx=(P[:,0]>up[0,0])&(P[:,0]<up[-1,0]); zu_=np.interp(P[:,0],up[:,0],up[:,1]); zl_=np.interp(P[:,0],lo[:,0],lo[:,1]); gap=inx&(P[:,1]<zu_+.0006)&(P[:,1]>zl_-.0006)
     lip=S(np.minimum(seg(U,.0046*env),seg(L,.0060*env**1.4)),-.0008,.0010); lip=np.where(gap,1,lip); mid=np.c_[up[:,0],(up[:,1]+lo[:,1])/2]; line=np.maximum(S(seg(mid,.0011*env+.0004),-.0002,.0010),gap)
     for p in crease: line=np.maximum(line,.75*S(seg(p,np.interp(np.linspace(0,1,16),[0,.5,1],[.0002,.0012,.0002])),-.0004,.0018))
-    under=np.concatenate(ml); under=under[np.argsort(under[:,0])]; tuck=np.maximum(np.maximum(P[:,1]-np.interp(P[:,0],under[:,0],under[:,2]),zu_-.004-P[:,1]),np.abs(P[:,0])-.040); lip=np.maximum(lip,.72*S(tuck,-.001,.004)); chin=(np.hypot(P[:,0]/.049,(P[:,1]+.100)/.022)-1)*.022; shade=S(np.minimum(np.minimum(np.minimum(seg(U,.0085),seg(L,.0095)),tuck),chin),-.002,.010); paint=np.stack([lip,line,shade],-1)*fr[:,None]
+    under=np.concatenate(ml); under=under[np.argsort(under[:,0])]; tuck=np.maximum(np.maximum(P[:,1]-np.interp(P[:,0],under[:,0],under[:,2]),zu_-.004-P[:,1]),np.abs(P[:,0])-.040); lip=np.maximum(lip,.72*S(tuck,-.001,.004)); chin=(np.hypot(P[:,0]/.036,(P[:,1]+.100)/.022)-1)*.022; shade=np.maximum(S(np.minimum(np.minimum(seg(U,.0085),seg(L,.0095)),tuck),-.002,.010),.9*S(chin,-.006,.018)); paint=np.stack([lip,line,shade],-1)*fr[:,None]
     return [v,fc,n,dark.astype(np.int32),np.array(ml),paint.astype(np.float32)]
 def sculpt_tache(ml,h):
     lo=ml.reshape(-1,3).min(0)-.014; hi=ml.reshape(-1,3).max(0)+.014; C=Clay(lo,hi,h)
@@ -102,7 +102,7 @@ def brow_pts(side,lift):
     xs=np.array([.0125,.026,.042,.058,.0715]); z=np.array([.0700,.0745,.0755,.0715,.0625])+np.interp(np.arange(5),[0,2,4],lift)*.001
     p=cr([(side*x,0,q) for x,q in zip(xs,z)],40); a=np.abs(p[:,0]); th=np.arcsin(np.clip((a/.0905)**(2.45/2),0,1)); p[:,1]=-(.1065)*np.cos(th)**(2/2.45)-.001; return p
 def build_head(H,face='smirk',h=.0014,visor_strength=0,visor_image=None):
-    f=FACES[face]; v,fc,n,dark,ml,paint=cached(('head30',f,h),lambda:sculpt_head(face,h))
+    f=FACES[face]; v,fc,n,dark,ml,paint=cached(('head31',f,h),lambda:sculpt_head(face,h))
     o=solid('skull',(v,fc,n),[M['face'],M['mouth']],H,dark); o.data.attributes.new('paint','FLOAT_VECTOR','POINT').data.foreach_set('vector',np.asarray(paint,np.float32).ravel())
     solid('tache',cached(('tache8',f,h),lambda:sculpt_tache(ml,h*.45)),[M['ink']],H)
     solid('hair',cached(('hair7',h),lambda:sculpt_hair(h)),[M['hair']],H)

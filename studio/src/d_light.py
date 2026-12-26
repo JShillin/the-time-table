@@ -11,7 +11,7 @@ def dealer_materials():
 def lipstick(m):
     """the head's paint layer (see sculpt_head): shade round the mouth, satin smoked bronze lips, a black line between them. Polished chrome lips were pale enough to pass for teeth on a phone"""
     t=m.node_tree; b=t.nodes['Principled BSDF']; a=t.nodes.new('ShaderNodeAttribute'); a.attribute_name='paint'; w=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(a.outputs['Vector'],w.inputs[0]); col=None; ro=None
-    for k,c,q in((2,(.31,.272,.263),.27),(0,(.115,.078,.066),.40),(1,(.006,.003,.004),.6)):
+    for k,c,q in((2,(.235,.205,.198),.27),(0,(.115,.078,.066),.40),(1,(.006,.003,.004),.6)):
         x=t.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; x.inputs[6].default_value=b.inputs['Base Color'].default_value; x.inputs[7].default_value=(*c,1); y=t.nodes.new('ShaderNodeMix'); y.inputs[2].default_value=b.inputs['Roughness'].default_value; y.inputs[3].default_value=q
         for n in(x,y): t.links.new(w.outputs[k],n.inputs[0])
         if col: t.links.new(col,x.inputs[6]); t.links.new(ro,y.inputs[2])
@@ -21,7 +21,7 @@ def studio_dome(centre=(0,0,1.55),r=2.1,strength=.86):
     w,h=1024,512; az=(np.arange(w)+.5)/w*2*pi-pi; el=(np.arange(h)+.5)/h*pi-pi/2; az,el=np.meshgrid(az,el); s=np.sin(el); G=lambda x,k:np.exp(-(x/k)**2)
     lerp=lambda x,p,c:np.stack([np.interp(x,p,[q[i] for q in c]) for i in range(3)],-1)
     # az 0 = straight out in front of him (the viewer), + = viewer's right
-    sky=lerp(s,[-1,-.70,-.36,-.215,-.185,-.05,.18,.42,.62,.80,1],[(.05,.018,.020),(.21,.150,.125),(.45,.365,.320),(.19,.125,.105),(.64,.505,.405),(.60,.47,.40),(.74,.62,.54),(1.38,1.14,.92),(.55,.36,.30),(.10,.045,.055),(.02,.01,.015)])
+    sky=lerp(s,[-1,-.70,-.36,-.215,-.185,-.05,.18,.42,.62,.80,1],[(.05,.018,.020),(.30,.225,.190),(.60,.490,.425),(.30,.215,.180),(.64,.505,.405),(.60,.47,.40),(.74,.62,.54),(1.38,1.14,.92),(.55,.36,.30),(.10,.045,.055),(.02,.01,.015)])
     side=.24+.95*G(az+.62,.75)+.42*G(az-.95,.42)                              # key from the viewer's left, a gap that shapes the nose, a softer fill
     img=sky*side[...,None]
     def strip(a,wd,c,lo=-.35,hi=.75): 
