@@ -16,13 +16,14 @@ def sterling(pose,sign='film',strength=1.0):
     if he and he.name.startswith('card'): e=link(bpy.data.objects.new('sign',None)); e.parent=he; e.scale=(1.56,)*3; e.location=(0,0,.0012); mystery_card(e,sign)
     for n,k_ in(('table',.42),('hair',.35),('dealer',.8)): l=bpy.data.objects[n]; l.data.energy*=k_; l.visible_glossy=False; l.data.color=(1,.78,.52)
     mine=[o for o in bpy.context.scene.objects if o not in had]
-    from layer_dealer import flag; flag(mine)                                            # as in his approved light: jacket, halo and brows stay out of the chrome
+    from layer_dealer import flag; flag(mine); PARTS[:]=[H_,he,pose]                                            # as in his approved light: jacket, halo and brows stay out of the chrome
     linen([o for o in mine if o.name.split('.')[0] in('shirt','placket','shirtcuff')])
     v=next(o for o in bpy.context.scene.objects if o.name.split('.')[0]=='visor'); m=v.data.materials[0]; im=bpy.data.images.load(visor_meter()); t=m.node_tree; b=t.nodes['Principled BSDF']; tx=t.nodes.new('ShaderNodeTexImage'); tx.image=im; tx.extension='EXTEND'
     uv=v.data.uv_layers.active or v.data.uv_layers.new(); nu,nv=160,60
     for p in v.data.polygons:
         for li in p.loop_indices: q=v.data.loops[li].vertex_index; uv.data[li].uv=((q//nv)/(nu-1),(q%nv)/(nv-1))
     t.links.new(tx.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=2.2*strength
+PARTS=[]
 FACE=dict(offer='sly',pick='smirk')                                                    # sly is the closed smirk turned the other way, to suit the turned head
 def linen(objs):
     """the overhead lamps burn out white cloth, so the shirt gets its own dimmed copies of them"""
@@ -86,4 +87,6 @@ if __name__=='__main__':
         ms=getattr(o.data,'materials',None)
         if ms and ms[0] and ms[0].name.startswith(('halo','visor')): o.lightgroup='face'
         if n in('griff','g1','g2'): o.location.z+=.0052; o.lightgroup='t'+o.lightgroup[-1]                     # table neon on its own dimmer
+    import layer_dealer as LD,json; from bpy_extras.object_utils import world_to_camera_view as wcv                   # where his mouth and cheeks land, for r_lobby_teeth.py
+    s.render.resolution_x,s.render.resolution_y=W_,H_; bpy.context.view_layer.update(); LD.PROJ[0]=lambda p:(lambda c:[c.x*W_,(1-c.y)*H_])(wcv(s,s.camera,Vector(p))); json.dump(LD.measure(*PARTS)['probe'],open(A+f'renders/lobby-{sh}.json','w'))
     s.render.filter_size=1.3; render_groups(A+'renders/'+out,round(W_*sc),round(H_*sc),sm,th,alpha=False)
