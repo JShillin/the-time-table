@@ -8,10 +8,11 @@ def dealer_materials():
     M['visor']=mat('visor',(.004,.002,.004),.045,0,Coat_Weight=.6,Coat_Roughness=.015,Specular_IOR_Level=.35)
     M['cardface']=mat('cardface',(.010,.004,.010),.10,0,Specular_IOR_Level=.4)
     M['halo']=emit('halo',CHA,2.6)
+LIPS=((2,(.235,.232,.236),.27),(0,(.185,.182,.187),.34),(1,(.008,.007,.008),.6))      # shade, lips, the line between, each with its roughness: neutral satin chrome, the owner's choice. Ask before changing the tint
 def lipstick(m):
-    """the head's paint layer (see sculpt_head): shade round the mouth, satin smoked bronze lips, a black line between them. Polished chrome lips were pale enough to pass for teeth on a phone"""
+    """the head's paint layer (see sculpt_head): shade round the mouth, neutral satin chrome lips, a black line between them. Polished chrome lips were pale enough to pass for teeth on a phone"""
     t=m.node_tree; b=t.nodes['Principled BSDF']; a=t.nodes.new('ShaderNodeAttribute'); a.attribute_name='paint'; w=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(a.outputs['Vector'],w.inputs[0]); col=None; ro=None
-    for k,c,q in((2,(.235,.205,.198),.27),(0,(.115,.078,.066),.40),(1,(.006,.003,.004),.6)):
+    for k,c,q in LIPS:
         x=t.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; x.inputs[6].default_value=b.inputs['Base Color'].default_value; x.inputs[7].default_value=(*c,1); y=t.nodes.new('ShaderNodeMix'); y.inputs[2].default_value=b.inputs['Roughness'].default_value; y.inputs[3].default_value=q
         for n in(x,y): t.links.new(w.outputs[k],n.inputs[0])
         if col: t.links.new(col,x.inputs[6]); t.links.new(ro,y.inputs[2])
