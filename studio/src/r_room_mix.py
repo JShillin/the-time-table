@@ -21,6 +21,9 @@ def mix(m,warm=False):
         lin+=g
     return lin*EV,neon*EV
 def make(name):
+    if final and name=='win':                                                               # the brightest plate shows the most floor chips: soften a little more to fit
+        for n in G:
+            if n!='alpha': G[n]=blur(G[n],.85*k)
     lin,neon=mix(MOODS[name],name=='win'); lin=tight_bloom(lin,3.2*k,.10)*np.minimum(1,al[...,None]*1.0+1e-6); y=lin.max(-1)+1e-4
     img=chroma(agx(straight(lin,al)),.30,np.clip(neon/y,0,1)); im=pil(img,al); im.save(R+f'room-{name}.png',compress_level=1)
     if final: fit(im.resize((2880,1440),Image.LANCZOS) if im.width!=2880 else im,f'room-{name}.webp',258,qmin=48)
