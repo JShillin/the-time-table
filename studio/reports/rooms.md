@@ -1,11 +1,12 @@
 # Rooms: where it stands
 
-**Final:** six table rings (`table-ring-win` is gold) with the 75 year ticks, six room plates, `galaxy.jpg`, `fore.webp`, `stage.json`.
-**Waiting:** `lobby.webp` and `lobby-tall.webp` are still drafts with the old Sterling. Finals wait for the lead's approval of his new face.
+**All final:** six table rings with the 75 year ticks (`table-ring-win` is gold), six room plates, `galaxy.jpg`, `lobby.webp`, `lobby-tall.webp`, `stage.json`.
+**Not used:** `fore.webp`. The lead tried it in the game and left it out.
 
-## Lobby finals
-1. Fetch `studio/src/dealer.py` and `studio/src/d_*.py` from `render/dealer` into `studio/renders/dl/src/`, and set `DEALER_SRC` to that folder.
-2. `r_lobby.py wide|tall scale samples name [threshold]`, then `r_lobby_mix.py wide|tall name final`. Compositions are settled. Budget 380 KB each.
+## Remaking the lobby
+1. Put `dealer.py`, `layer_dealer.py` and `d_*.py` in one folder and set `DEALER_SRC` to it, or leave it unset once the branches are merged. These finals used dealer commit a64844c.
+2. `r_lobby.py wide|tall 1 36 name .035` (about 12 minutes each), then `r_lobby_mix.py wide|tall name final`.
+3. `r_lobby_teeth.py art/lobby.webp wide art/lobby-tall.webp tall` must pass. The lip tint is the owner's choice: ask before changing it.
 
 ## Remaking the rest
 - Room: `layer_room.py 1 40 room_f .035` (about 12 minutes), then `r_room_mix.py room_f final`. Moods are dimmers in `MOODS`; no new render needed to change one.
@@ -14,4 +15,4 @@
 - Look at it all together: `r_comp.py room ring 1 angle out`.
 
 ## Not checked
-The new files inside the running game page.
+The lobby finals and `table-ring-win` inside the running game page.
