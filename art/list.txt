@@ -59,5 +59,6 @@ table-ring-dim.webp
 table-ring-film.webp
 table-ring-pop.webp
 table-ring-product.webp
+table-ring-win.webp
 table-ring.webp
 yearcard.webp
