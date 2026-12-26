@@ -1,5 +1,5 @@
 {
- "note": "Pixel numbers are in the file's own pixels unless a key says css. Every frame and key is a 9-slice: border-style:solid; border-width:<width>px; border-image:url(x.webp) <slice> fill / <width>px stretch. Leave out fill for frames.",
+ "note": "Pixel numbers are in the file's own pixels unless a key says css. Every frame and key is a 9-slice: border-style:solid; border-width:<width>px; border-image:url(x.webp) <slice> fill / <width>px stretch. Leave out fill for frames. A panel colour behind a frame needs background-origin:border-box, or its gradient repeats under the border. Keys: label.rows are the rows words may cover; label.css is the translateY in px that centres a label on the cap at that border width, so moving from the up value to the down value makes the words travel with the cap.",
  "cards": {
   "strip": {
    "files": [
@@ -35,9 +35,9 @@
    ],
    "words": {
     "x": 60,
-    "y": 840,
+    "y": 880,
     "w": 780,
-    "h": 230
+    "h": 190
    },
    "sign": {
     "cx": 450,
@@ -155,12 +155,13 @@
     "tv": 56
    },
    "opening": {
-    "note": "solid frame ends 97 px in from the edge, then a soft shadow falls on the panel and is gone by 132 px",
-    "px": 97
+    "note": "the solid frame is 100 px deep, then its soft shadow falls on the panel and is gone by 140 px, inside the slice",
+    "px": 100
    },
    "radius": {
-    "outer": 106,
-    "inner": 17
+    "outer": 113,
+    "inner": 15,
+    "note": "css border-radius for the panel behind it: 0.755 x width"
    }
   },
   "frame-film": {
@@ -174,12 +175,13 @@
     "tv": 56
    },
    "opening": {
-    "note": "solid frame ends 97 px in from the edge, then a soft shadow falls on the panel and is gone by 132 px",
-    "px": 97
+    "note": "the solid frame is 100 px deep, then its soft shadow falls on the panel and is gone by 140 px, inside the slice",
+    "px": 100
    },
    "radius": {
-    "outer": 106,
-    "inner": 17
+    "outer": 113,
+    "inner": 15,
+    "note": "css border-radius for the panel behind it: 0.755 x width"
    }
   },
   "frame-product": {
@@ -193,12 +195,13 @@
     "tv": 56
    },
    "opening": {
-    "note": "solid frame ends 97 px in from the edge, then a soft shadow falls on the panel and is gone by 132 px",
-    "px": 97
+    "note": "the solid frame is 100 px deep, then its soft shadow falls on the panel and is gone by 140 px, inside the slice",
+    "px": 100
    },
    "radius": {
-    "outer": 106,
-    "inner": 17
+    "outer": 113,
+    "inner": 15,
+    "note": "css border-radius for the panel behind it: 0.755 x width"
    }
   },
   "frame-pop": {
@@ -212,12 +215,13 @@
     "tv": 56
    },
    "opening": {
-    "note": "solid frame ends 97 px in from the edge, then a soft shadow falls on the panel and is gone by 132 px",
-    "px": 97
+    "note": "the solid frame is 100 px deep, then its soft shadow falls on the panel and is gone by 140 px, inside the slice",
+    "px": 100
    },
    "radius": {
-    "outer": 106,
-    "inner": 17
+    "outer": 113,
+    "inner": 15,
+    "note": "css border-radius for the panel behind it: 0.755 x width"
    }
   },
   "frame-off": {
@@ -231,12 +235,13 @@
     "tv": 56
    },
    "opening": {
-    "note": "solid frame ends 97 px in from the edge, then a soft shadow falls on the panel and is gone by 132 px",
-    "px": 97
+    "note": "the solid frame is 100 px deep, then its soft shadow falls on the panel and is gone by 140 px, inside the slice",
+    "px": 100
    },
    "radius": {
-    "outer": 106,
-    "inner": 17
+    "outer": 113,
+    "inner": 15,
+    "note": "css border-radius for the panel behind it: 0.755 x width"
    }
   }
  },
@@ -254,7 +259,14 @@
    ],
    "width": 26,
    "fill": true,
-   "labelShift": 0
+   "label": {
+    "rows": [
+     60,
+     195
+    ],
+    "dy": -22,
+    "css": -5.3
+   }
   },
   "key-main-down": {
    "size": [
@@ -269,7 +281,14 @@
    ],
    "width": 26,
    "fill": true,
-   "labelShift": 0.066
+   "label": {
+    "rows": [
+     80,
+     215
+    ],
+    "dy": -2,
+    "css": -0.6
+   }
   },
   "key-chrome": {
    "size": [
@@ -284,7 +303,14 @@
    ],
    "width": 20,
    "fill": true,
-   "labelShift": 0
+   "label": {
+    "rows": [
+     35,
+     185
+    ],
+    "dy": -40,
+    "css": -7.3
+   }
   },
   "key-chrome-down": {
    "size": [
@@ -299,7 +325,14 @@
    ],
    "width": 20,
    "fill": true,
-   "labelShift": 0.066
+   "label": {
+    "rows": [
+     55,
+     205
+    ],
+    "dy": -20,
+    "css": -3.6
+   }
   },
   "key-dark": {
    "size": [
@@ -314,7 +347,14 @@
    ],
    "width": 20,
    "fill": true,
-   "labelShift": 0
+   "label": {
+    "rows": [
+     50,
+     205
+    ],
+    "dy": -22,
+    "css": -4.1
+   }
   },
   "key-dark-down": {
    "size": [
@@ -329,7 +369,14 @@
    ],
    "width": 20,
    "fill": true,
-   "labelShift": 0.066
+   "label": {
+    "rows": [
+     70,
+     225
+    ],
+    "dy": -2,
+    "css": -0.5
+   }
   }
  },
  "yearcard": {

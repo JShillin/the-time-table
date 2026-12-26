@@ -34,7 +34,9 @@ key-dark.webp
 key-main-down.webp
 key-main.webp
 list.txt
+lobby-tall.webp
 lobby.webp
+prize.webp
 props.json
 reflect.jpg
 room-dim.webp
