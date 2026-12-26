@@ -4,7 +4,7 @@
    Added: ringYear() year() skip() run(colour,ms) on('year',fn) ready has(file) visor modes 'years' and eyes. */
 const Stage=(()=>{
 const W=2880,H=1440,T=2*Math.PI,root=$('stage'),CATHUE={f:'#ff5a1f',p:'#c6f21b',e:'#b57bff'},MOODCAT={film:'f',product:'p',pop:'e'},CATMOOD={f:'film',p:'product',e:'pop'};
-const TICKS=true;      // stand-in year ticks on the ring: set to false once table-ring.webp has its own
+const TICKS=false;      // stand-in year ticks on the ring: set to false once table-ring.webp has its own
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,wait=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>performance.now();
 const el=(cls,parent,tag='div')=>{const e=document.createElement(tag);if(cls)e.className=cls;parent?.append(e);return e};
 const canvas=(cls,parent,w,h)=>{const c=el(cls,parent,'canvas');c.width=w;c.height=h;return c};
