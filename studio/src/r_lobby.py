@@ -39,6 +39,22 @@ def only_for_him(dome):
     for sock,op,v in((sp.outputs[2],'GREATER_THAN',TOP+.022),):
         c=N('ShaderNodeMath'); c.operation=op; c.inputs[1].default_value=v; L(sock,c.inputs[0]); m=N('ShaderNodeMath'); m.operation='MULTIPLY'; L(last,m.inputs[0]); L(c.outputs[0],m.inputs[1]); last=m.outputs[0]
     ln=N('ShaderNodeVectorMath'); ln.operation='DISTANCE'; ln.inputs[1].default_value=(0,0,1.45); L(ad.outputs[0],ln.inputs[0]); c=N('ShaderNodeMath'); c.operation='LESS_THAN'; c.inputs[1].default_value=1.12; L(ln.outputs['Value'],c.inputs[0]); m=N('ShaderNodeMath'); m.operation='MULTIPLY'; L(last,m.inputs[0]); L(c.outputs[0],m.inputs[1]); L(m.outputs[0],mx.inputs[0]); return dome
+def unseen_by_him(objs):
+    """mirror rays that leave Sterling pass straight through the room to the painted studio. Otherwise the velvet rail draws red lines on his jaw and lips"""
+    for m in {q for o in objs if o.type in('MESH','CURVE') for q in o.data.materials if q and q.use_nodes}:
+        t=m.node_tree; out=next((n for n in t.nodes if n.type=='OUTPUT_MATERIAL' and n.is_active_output),None)
+        if not out or not out.inputs[0].links: continue
+        N=t.nodes.new; L=t.links.new; src=out.inputs[0].links[0].from_socket; g=N('ShaderNodeNewGeometry'); lp=N('ShaderNodeLightPath')
+        def M_(op,a,b):
+            n=N('ShaderNodeMath'); n.operation=op; L(a,n.inputs[0])
+            if isinstance(b,(int,float)): n.inputs[1].default_value=b
+            else: L(b,n.inputs[1])
+            return n.outputs[0]
+        sc=N('ShaderNodeVectorMath'); sc.operation='SCALE'; L(g.outputs['Incoming'],sc.inputs[0]); L(lp.outputs['Ray Length'],sc.inputs['Scale']); ad=N('ShaderNodeVectorMath'); L(g.outputs['Position'],ad.inputs[0]); L(sc.outputs[0],ad.inputs[1])      # where the ray set out from
+        z=N('ShaderNodeSeparateXYZ'); L(ad.outputs[0],z.inputs[0]); ln=N('ShaderNodeVectorMath'); ln.operation='DISTANCE'; ln.inputs[1].default_value=(0,0,1.45); L(ad.outputs[0],ln.inputs[0])
+        his=M_('MULTIPLY',M_('MULTIPLY',lp.outputs['Is Glossy Ray'],M_('GREATER_THAN',z.outputs[2],TOP+.022)),M_('LESS_THAN',ln.outputs['Value'],1.12))
+        tr=N('ShaderNodeBsdfTransparent'); mx=N('ShaderNodeMixShader'); L(his,mx.inputs[0]); L(src,mx.inputs[1]); L(tr.outputs[0],mx.inputs[2]); L(mx.outputs[0],out.inputs[0])
+    bpy.context.scene.cycles.transparent_max_bounces=32
 def visor_meter():
     """LED meter: the sixteen beats of the riff, mirrored about a centre line, in champagne"""
     from PIL import Image,ImageDraw
@@ -63,7 +79,7 @@ def shot_tall():
 if __name__=='__main__':
     sh,sc,sm,out=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; th=float(sys.argv[5]) if len(sys.argv)>5 else .03; W_,H_=SHOT[sh]
     s=room_scene(inlay=True,nstools=0); M['inlay'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=1.1; well_neon()
-    globals()['shot_'+sh](); assign(s)
+    room=[o for o in s.objects]; globals()['shot_'+sh](); assign(s); unseen_by_him(room+[o for o in s.objects if o not in room and o.type=='MESH' and any(q and q.name.startswith('en') for q in o.data.materials)])     # the chips on the table too
     for o in s.objects:
         n=o.name.split('.')[0]
         if n in('face','rimL','rimR','dome','visor'): o.lightgroup='face'
