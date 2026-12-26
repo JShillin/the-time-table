@@ -13,7 +13,7 @@ FACES={
  'invite':dict(m=shut([(-.040,-.0655),(-.025,-.0735),(-.005,-.0765),(.018,-.0730),(.035,-.0620),(.0475,-.0475)]),bl=(5,7,3),br=(6,9,4),cheek=(.6,1)),
  'sly':dict(m=shut([(-.0465,-.0455),(-.035,-.0600),(-.020,-.0715),(-.003,-.0768),(.015,-.0782),(.029,-.0790)]),bl=(4,10,5),br=(0,1,0),cheek=(1,0)),
  'tune':dict(m=shut([(-.022,-.0775),(-.011,-.0768),(.003,-.0758),(.017,-.0722),(.029,-.0640),(.0385,-.0530)]),bl=(-1,3,2),br=(-1,4,3),cheek=(0,1)),
- 'doubt':dict(m=shut([(-.034,-.0850),(-.022,-.0795),(-.007,-.0762),(.009,-.0752),(.023,-.0725),(.036,-.0635)]),bl=(-1,0,0),br=(5,13,7),cheek=(0,.5)),
+ 'doubt':dict(m=shut([(-.034,-.0850),(-.022,-.0795),(-.007,-.0762),(.009,-.0752),(.023,-.0725),(.036,-.0635)]),bl=(-1,0,0),br=(5,13,7),cheek=(0,0)),
  'knowing':dict(m=shut([(-.0490,-.0430),(-.037,-.0585),(-.021,-.0708),(-.002,-.0765),(.017,-.0768),(.032,-.0735)]),bl=(5,12,6),br=(4,6,2),cheek=(1,.4)),
  'laugh':dict(m=[(-.0385,-.0560,-.0570),(-.028,-.0620,-.0745),(-.009,-.0655,-.0870),(.014,-.0635,-.0880),(.034,-.0550,-.0735),(.0465,-.0425,-.0435)],bl=(7,11,5),br=(7,12,6),cheek=(1,1),open=1),
  'sorry':dict(m=shut([(-.034,-.0810),(-.021,-.0775),(-.005,-.0762),(.012,-.0755),(.028,-.0700),(.041,-.0585)]),bl=(11,6,-3),br=(12,8,-1),cheek=(0,.8)),
@@ -61,7 +61,7 @@ def sculpt_head(face,h):
     inx=(P[:,0]>up[0,0])&(P[:,0]<up[-1,0]); zu_=np.interp(P[:,0],up[:,0],up[:,1]); zl_=np.interp(P[:,0],lo[:,0],lo[:,1]); gap=inx&(P[:,1]<zu_+.0006)&(P[:,1]>zl_-.0006)
     lip=S(np.minimum(seg(U,.0046*env),seg(L,.0060*env**1.4)),-.0008,.0010); lip=np.where(gap,1,lip); mid=np.c_[up[:,0],(up[:,1]+lo[:,1])/2]; line=np.maximum(S(seg(mid,.0011*env+.0004),-.0002,.0010),gap)
     for p in crease: line=np.maximum(line,.75*S(seg(p,np.interp(np.linspace(0,1,16),[0,.5,1],[.0002,.0012,.0002])),-.0004,.0018))
-    under=np.concatenate(ml); under=under[np.argsort(under[:,0])]; tuck=np.maximum(np.maximum(P[:,1]-np.interp(P[:,0],under[:,0],under[:,2]),zu_-.004-P[:,1]),np.abs(P[:,0])-.040); lip=np.maximum(lip,.72*S(tuck,-.001,.004)); chin=(np.hypot(P[:,0]/.043,(P[:,1]+.100)/.022)-1)*.022; shade=S(np.minimum(np.minimum(np.minimum(seg(U,.0065),seg(L,.008)),tuck),chin),-.002,.010); paint=np.stack([lip,line,shade],-1)*fr[:,None]
+    under=np.concatenate(ml); under=under[np.argsort(under[:,0])]; tuck=np.maximum(np.maximum(P[:,1]-np.interp(P[:,0],under[:,0],under[:,2]),zu_-.004-P[:,1]),np.abs(P[:,0])-.040); lip=np.maximum(lip,.72*S(tuck,-.001,.004)); chin=(np.hypot(P[:,0]/.049,(P[:,1]+.100)/.022)-1)*.022; shade=S(np.minimum(np.minimum(np.minimum(seg(U,.0085),seg(L,.0095)),tuck),chin),-.002,.010); paint=np.stack([lip,line,shade],-1)*fr[:,None]
     return [v,fc,n,dark.astype(np.int32),np.array(ml),paint.astype(np.float32)]
 def sculpt_tache(ml,h):
     lo=ml.reshape(-1,3).min(0)-.014; hi=ml.reshape(-1,3).max(0)+.014; C=Clay(lo,hi,h)
@@ -102,7 +102,7 @@ def brow_pts(side,lift):
     xs=np.array([.0125,.026,.042,.058,.0715]); z=np.array([.0700,.0745,.0755,.0715,.0625])+np.interp(np.arange(5),[0,2,4],lift)*.001
     p=cr([(side*x,0,q) for x,q in zip(xs,z)],40); a=np.abs(p[:,0]); th=np.arcsin(np.clip((a/.0905)**(2.45/2),0,1)); p[:,1]=-(.1065)*np.cos(th)**(2/2.45)-.001; return p
 def build_head(H,face='smirk',h=.0014,visor_strength=0,visor_image=None):
-    f=FACES[face]; v,fc,n,dark,ml,paint=cached(('head29',f,h),lambda:sculpt_head(face,h))
+    f=FACES[face]; v,fc,n,dark,ml,paint=cached(('head30',f,h),lambda:sculpt_head(face,h))
     o=solid('skull',(v,fc,n),[M['face'],M['mouth']],H,dark); o.data.attributes.new('paint','FLOAT_VECTOR','POINT').data.foreach_set('vector',np.asarray(paint,np.float32).ravel())
     solid('tache',cached(('tache8',f,h),lambda:sculpt_tache(ml,h*.45)),[M['ink']],H)
     solid('hair',cached(('hair7',h),lambda:sculpt_hair(h)),[M['hair']],H)
