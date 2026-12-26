@@ -3,15 +3,20 @@ from lib import *
 def dealer_materials():
     M['face']=mat('face',(.94,.92,.93),.085,1); lipstick(M['face']); M['hair']=mat('hair',(.70,.66,.70),.055,1); M['hand']=mat('hand',(.96,.94,.96),.20,.95)
     M['ink']=mat('ink',(.006,.003,.006),.16,0,Coat_Weight=.35,Coat_Roughness=.05,Specular_IOR_Level=.35); M['mouth']=mat('mouth',(.010,.002,.005),.6,0,Specular_IOR_Level=.1)
-    M['smokeband']=mat('smokeband',(.10,.075,.075),.24,1)
     M['tie']=mat('tie',(.50,.27,.095),.27,.75,Sheen_Weight=.15,Sheen_Roughness=.3,Sheen_Tint=(1,.85,.6))                      # champagne satin
     M['velvetjacket']=wear(mat('velvetj',(.017,.0022,.0115),.9,0,Sheen_Weight=.34,Sheen_Roughness=.24,Sheen_Tint=(.62,.14,.30)),.75,1,30,.4,1600)
     M['visor']=mat('visor',(.004,.002,.004),.045,0,Coat_Weight=.6,Coat_Roughness=.015,Specular_IOR_Level=.35)
     M['cardface']=mat('cardface',(.010,.004,.010),.10,0,Specular_IOR_Level=.4)
     M['halo']=emit('halo',CHA,2.6)
-def lipstick(m,c=(.30,.205,.185)):
-    """smoked bronze chrome where the sculpt says lip; bare chrome lips under the lamps were pale enough to pass for teeth on a phone"""
-    t=m.node_tree; b=t.nodes['Principled BSDF']; a=t.nodes.new('ShaderNodeAttribute'); a.attribute_name='lip'; x=t.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; x.inputs[6].default_value=b.inputs['Base Color'].default_value; x.inputs[7].default_value=(*c,1); t.links.new(a.outputs['Fac'],x.inputs[0]); t.links.new(x.outputs[2],b.inputs['Base Color'])
+def lipstick(m):
+    """the head's paint layer (see sculpt_head): shade round the mouth, satin smoked bronze lips, a black line between them. Polished chrome lips were pale enough to pass for teeth on a phone"""
+    t=m.node_tree; b=t.nodes['Principled BSDF']; a=t.nodes.new('ShaderNodeAttribute'); a.attribute_name='paint'; w=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(a.outputs['Vector'],w.inputs[0]); col=None; ro=None
+    for k,c,q in((2,(.44,.36,.335),.24),(0,(.115,.078,.066),.40),(1,(.006,.003,.004),.6)):
+        x=t.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; x.inputs[6].default_value=b.inputs['Base Color'].default_value; x.inputs[7].default_value=(*c,1); y=t.nodes.new('ShaderNodeMix'); y.inputs[2].default_value=b.inputs['Roughness'].default_value; y.inputs[3].default_value=q
+        for n in(x,y): t.links.new(w.outputs[k],n.inputs[0])
+        if col: t.links.new(col,x.inputs[6]); t.links.new(ro,y.inputs[2])
+        col,ro=x.outputs[2],y.outputs[0]
+    t.links.new(col,b.inputs['Base Color']); t.links.new(ro,b.inputs['Roughness'])
 def studio_dome(centre=(0,0,1.55),r=2.1,strength=.86):
     w,h=1024,512; az=(np.arange(w)+.5)/w*2*pi-pi; el=(np.arange(h)+.5)/h*pi-pi/2; az,el=np.meshgrid(az,el); s=np.sin(el); G=lambda x,k:np.exp(-(x/k)**2)
     lerp=lambda x,p,c:np.stack([np.interp(x,p,[q[i] for q in c]) for i in range(3)],-1)

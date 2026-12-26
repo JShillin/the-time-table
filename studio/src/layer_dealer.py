@@ -14,6 +14,8 @@ def measure(H,he,pose):
     ctr=np.linalg.solve([[2*a,b],[b,2*c]],[-e,-f]); k=1+a*ctr[0]**2+b*ctr[0]*ctr[1]+c*ctr[1]**2; w,v=np.linalg.eigh([[a,b/2],[b/2,c]]); r=np.sqrt(k/w); ang=math.degrees(math.atan2(v[1,0],v[0,0])); ang=(ang+90)%180-90
     ticks=[PROJ[0](h.matrix_world@Vector((HALO_R*cos(pi/2-2*pi*i/12),HALO_R*sin(pi/2-2*pi*i/12),0))) for i in range(12)]
     d['halo']=dict(centre=[round(float(t),1) for t in m+ctr],radii=[round(float(t),1) for t in r],angle=round(ang,2),tube=round(2*float(np.linalg.norm(np.array(PROJ[0](h.matrix_world@Vector((HALO_R+.011,0,0))))-np.array(PROJ[0](h.matrix_world@Vector((HALO_R-.011,0,0)))))),1),ticks=ticks)
+    K=g('skull'); co=np.zeros(len(K.data.vertices)*3); K.data.vertices.foreach_get('co',co); co=co.reshape(-1,3); fr=co[co[:,1]<-.02]; at=lambda x,z:PROJ[0](K.matrix_world@Vector(tuple(fr[np.argmin(np.hypot(fr[:,0]-x,fr[:,2]-z))])))
+    d['probe']=dict(mouth=[at(x,z) for x,z in((-.036,-.062),(-.018,-.062),(0,-.062),(.018,-.062),(.036,-.062),(.034,-.085),(.022,-.112),(0,-.118),(-.022,-.112),(-.034,-.085))],cheeks=[[at(s*x,z) for x,z in((.024,-.036),(.056,-.032),(.060,-.056),(.050,-.062),(.040,-.048))] for s in(-1,1)],top=PROJ[0](H.matrix_world@Vector((0,0,.205))),chin=at(0,-.126))   # for d_squint.py; left out of the art json
     if he and base(he)=='card': c=he['corners']; d['card']=[PROJ[0](he.matrix_world@Vector(c[i:i+3])) for i in(0,3,6,9)]
     return d
 def shadow(path,mine,room,scale=.6):

@@ -30,5 +30,5 @@ def save(im,name,limit=LIMIT):
 if __name__=='__main__':
     p=A+'sterling.json'; j=json.load(open(p)) if os.path.exists(p) else {}
     for n in poses:
-        im=make(n); im=im.resize((640,640),Image.LANCZOS) if n=='face' else im; save(im,f'sterling-{n}.webp'); j[n]=json.load(open(f'{R}/{n}.json'))
+        im=make(n); im=im.resize((640,640),Image.LANCZOS) if n=='face' else im; save(im,f'sterling-{n}.webp'); j[n]=json.load(open(f'{R}/{n}.json')); j[n].pop('probe',None)
     order=['idle','pick','offer','clip','think','reveal','win','burn','face']; json.dump({k:j[k] for k in order if k in j},open(p,'w'),separators=(',',':'))
