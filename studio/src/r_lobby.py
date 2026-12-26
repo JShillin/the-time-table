@@ -11,14 +11,26 @@ def props():
     M['enR']=mat('enR',(.75,.13,.20),.3,0,Coat_Weight=.6); M['enI']=mat('enI',(.18,.50,.72),.3,0,Coat_Weight=.6); M['enB']=mat('enB',(.80,.50,.08),.3,0,Coat_Weight=.6)
 def sterling(pose,sign='film',strength=1.0):
     """the dealer from his own machine's sculpt, his visor on, a mystery card in his hand if the pose holds one"""
+    from d_poses import POSES; POSES[pose]['face']=FACE[pose]; had=set(bpy.context.scene.objects)
     H_,he=build_dealer(dealer_root(),pose=pose,fine=False); only_for_him(studio_dome(strength=.85)); dealer_lights()
     if he and he.name.startswith('card'): e=link(bpy.data.objects.new('sign',None)); e.parent=he; e.scale=(1.56,)*3; e.location=(0,0,.0012); mystery_card(e,sign)
-    for n,k_ in(('table',.42),('hair',.35),('dealer',.8)): l=bpy.data.objects[n]; l.data.energy*=k_; l.visible_glossy=False
+    for n,k_ in(('table',.42),('hair',.35),('dealer',.8)): l=bpy.data.objects[n]; l.data.energy*=k_; l.visible_glossy=False; l.data.color=(1,.78,.52)
+    mine=[o for o in bpy.context.scene.objects if o not in had]
+    from layer_dealer import flag; flag(mine)                                            # as in his approved light: jacket, halo and brows stay out of the chrome
+    linen([o for o in mine if o.name.split('.')[0] in('shirt','placket','shirtcuff')])
     v=next(o for o in bpy.context.scene.objects if o.name.split('.')[0]=='visor'); m=v.data.materials[0]; im=bpy.data.images.load(visor_meter()); t=m.node_tree; b=t.nodes['Principled BSDF']; tx=t.nodes.new('ShaderNodeTexImage'); tx.image=im; tx.extension='EXTEND'
     uv=v.data.uv_layers.active or v.data.uv_layers.new(); nu,nv=160,60
     for p in v.data.polygons:
         for li in p.loop_indices: q=v.data.loops[li].vertex_index; uv.data[li].uv=((q//nv)/(nu-1),(q%nv)/(nv-1))
     t.links.new(tx.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=2.2*strength
+FACE=dict(offer='sly',pick='smirk')                                                    # sly is the closed smirk turned the other way, to suit the turned head
+def linen(objs):
+    """the overhead lamps burn out white cloth, so the shirt gets its own dimmed copies of them"""
+    yes=bpy.data.collections.new('linen'); no=bpy.data.collections.new('not_linen')
+    for o in objs: yes.objects.link(o); no.objects.link(o)
+    for c in no.collection_objects: c.light_linking.link_state='EXCLUDE'
+    for n,k in(('table',.24),('hair',.24),('dealer',.24),('face',.6)):
+        l=bpy.data.objects[n]; c=l.copy(); c.data=l.data.copy(); c.data.energy*=k; bpy.context.scene.collection.objects.link(c); c.light_linking.receiver_collection=yes; l.light_linking.receiver_collection=no
 def only_for_him(dome):
     """the painted studio answers only to rays that left Sterling, so the lacquer table still mirrors the real room"""
     t=dome.data.materials[0].node_tree; N=t.nodes.new; L=t.links.new; mx=next(n for n in t.nodes if n.type=='MIX_SHADER'); a=mx.inputs[0].links[0].from_socket
