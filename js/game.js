@@ -1,5 +1,6 @@
 /* The Time Table: state, rules, screens, the timeline, clips and phones. */
 {
+let clipOn=false;   // a clip is up on the big screen; the phones are told, so that they can close it
 let role='local',me=null,peer=null,conns=[],up=null,drag=null,stealFor=null,seen='',shown='',keyed=false,inLobby=false;   // shown: the reveal whose answer is already out
 
 let S={phase:'lobby',teams:[{name:'Team 1',chips:3,cards:[]},{name:'Team 2',chips:3,cards:[]}],target:10,turn:0,spin:0,used:[],cur:null,pos:0,bets:{},res:null,dc:false,room:null};
@@ -34,13 +35,16 @@ function apply(a,from=null){let after=null;
   S.res={ok,st,at};S.phase='reveal'}
  else if(a.t=='next'&&S.phase=='reveal'&&mine){if(best()>=S.target||S.used.length>=DECK.length){S.phase='over'}else{S.turn=(S.turn+1)%S.teams.length;S.spin++;S.phase='pick'}S.cur=null;S.res=null;S.bets={}}
  else if(a.t=='play'&&mine&&S.cur!=null){openVideo();return}
+ else if(a.t=='stop'&&mine){closeVideo();return}
  else return;
+ if(/^(swap|lock|show|next)$/.test(a.t))closeVideo();   // the table has moved on, so the clip gives way to it
  stealFor=null;sync();after?.()}
 function act(a){if(role=='pad'){if(a.t=='pos')S.pos=a.p;if(up?.open)up.send(a);else toast('Reconnecting to the table…');if(a.t=='pos')render()}else apply(a)}
 let old=null;   // the unfinished game the lobby can resume
 const store=()=>{try{localStorage.timeTable=JSON.stringify(S.phase=='lobby'&&old?old:S)}catch{}};
 function toLobby(){closeVideo();if(S.phase!='over')old=JSON.parse(JSON.stringify(S));S.phase='lobby';sync()}
-function sync(){store();conns.forEach(c=>c.open&&c.send({S}));render()}
+const tell=()=>conns.forEach(c=>c.open&&c.send({S,clip:clipOn}));
+function sync(){store();tell();render()}
 
 /* ---------- the timeline: shell cards in a brass rail ---------- */
 const els=new Map(),bigMQ=matchMedia('(min-width:1000px) and (min-height:600px) and (orientation:landscape)');
@@ -134,6 +138,7 @@ function render(){
  const nm=T().name,k=has?card(S.cur):null,can=rivals(),bets=Object.keys(S.bets).length,tight=!pad&&!flat()&&line().length>6&&innerHeight<760,brief=!pad&&!flat()&&innerHeight<720&&innerWidth<600,claims=bets>2||tight&&bets?`${plural(bets,'chip')} down.`:Object.keys(S.bets).map(i=>`${S.teams[i].name} says ${between(S.bets[i])}.`).join(' ');let say='',sub='';
  if(ph=='pick'){say=my||solo?'Your turn. Pick a category':pad?`${nm} is picking a category`:`${nm}, pick a category`}
  if(ph=='deal'){say=pad&&!my?`${nm} is thinking`:'When did it come out?';sub=pad&&!my?(S.teams[me].chips?'Get a chip ready.':''):S.spin<S.teams.length&&line().length<2?`Play the clip, then slide the card before or after ${line().length?card(line()[0]).y:'the others'}.`:''}
+ if(ph=='deal'&&my&&clipOn)sub='The clip is on the big screen. Go back when you’re ready to guess.';
  if(ph=='steal'&&!hush){
   if(pad&&!my){const down=S.bets[me]!=null;say=down?'Your chip is down':S.teams[me].chips?'Think they’re wrong?':'You’re out of chips';sub=down?'Right spot, and the card is yours.':S.teams[me].chips?'Put a chip where it really goes. Get it right and you steal the card.':'Win one with dealer’s choice.'}
   else if(!pad&&stealFor!=null){say=`${S.teams[stealFor].name}, where does it go?`;sub='Tap a gap to stake your chip. It costs one.'}
@@ -147,11 +152,11 @@ function render(){
  document.title=(ph=='over'?'':solo||my?'Your turn · ':own(nm)+' turn · ')+'The Time Table';
  pick(ph=='pick'&&canPlay());$('over').hidden=ph!='over';if(ph=='over')snug($('over'),'.nm',.8);$('tray').hidden=ph=='over'||ph=='pick';words($('whose'),(solo||my?'Your':own(nm))+' timeline');
  const wait=ph=='pick';$('rack').hidden=!wait;if(wait){const i=pad?me:S.turn;$('rack').className=(pad&&!my?'full':'')+(seats()[i].cards.length>7?' many':'');paint($('rack'),rack(i,pad||solo?'Your timeline':esc(own(nm))+' timeline'))}
- const A=[],add=(html,fn,cl='',o={})=>A.push({html,fn,cl,...o}),F=flat(),clip=()=>act({t:'play'}),move=d=>()=>{snap();act({t:'pos',p:lim(0,S.pos+d,line().length)})};
+ const A=[],add=(html,fn,cl='',o={})=>A.push({html,fn,cl,...o}),F=flat(),showing=pad&&clipOn,clipKey=showing?cap('Back to the table'):cap('Play the clip',IC.play),clip=()=>{if(showing)snap();act({t:showing?'stop':'play'})},move=d=>()=>{snap();act({t:'pos',p:lim(0,S.pos+d,line().length)})};
  if(canPlay()&&!hush){
-  if(ph=='deal'){add(cap('Play the clip',IC.play),clip,'play');add(cap('',F?IC.left:IC.up),move(-1),'sq',{label:'Move earlier'});add(cap('',F?IC.right:IC.down),move(1),'sq',{label:'Move later'});add(cap('Swap · 1 chip'),()=>{snap();act({t:'swap'})},'swap',{dis:T().chips<1||!left(S.cat).length});add(cap(solo?'Reveal it':'Lock it in'),()=>act({t:'lock'}),'hot chrome')}
-  if(ph=='steal'){add(cap('Play the clip',IC.play),clip,'clip');add(cap('Reveal the year'),()=>act({t:'show'}),'hot play')}
-  if(ph=='reveal'){add(cap('Play the clip',IC.play),clip,'clip');add(cap(best()>=S.target?'See the result':solo?'Next card':'Next team'),()=>act({t:'next'}),'hot play')}}
+  if(ph=='deal'){add(clipKey,clip,'play');add(cap('',F?IC.left:IC.up),move(-1),'sq',{label:'Move earlier'});add(cap('',F?IC.right:IC.down),move(1),'sq',{label:'Move later'});add(cap('Swap · 1 chip'),()=>{snap();act({t:'swap'})},'swap',{dis:T().chips<1||!left(S.cat).length});add(cap(solo?'Reveal it':'Lock it in'),()=>act({t:'lock'}),'hot chrome')}
+  if(ph=='steal'){add(clipKey,clip,'clip');add(cap('Reveal the year'),()=>act({t:'show'}),'hot play')}
+  if(ph=='reveal'){add(clipKey,clip,'clip');add(cap(best()>=S.target?'See the result':solo?'Next card':'Next team'),()=>act({t:'next'}),'hot play')}}
  if(ph=='over'&&!pad)add(cap('Play again'),()=>{S.phase='lobby';sync()},'hot play');
  if(!hush){const R=ph=='steal'&&!pad?can:[];$('dare').hidden=!R.length;$('dare').className='n'+R.length;keys($('dare'),R.map(i=>({label:S.teams[i].name+' challenges',html:cap(`<b>${esc(S.teams[i].name)}</b>${R.length>3?'':' <i>challenges</i>'}`,chip(i)),cl:'rival'+(stealFor==i?' armed':''),on:stealFor==i,fn:()=>{stealFor=stealFor==i?null:i;snap();render()}})));snug($('dare'),'.cap b',.76);
  keys($('acts'),A);$('acts').hidden=!A.length}
@@ -182,6 +187,7 @@ let vt,back=null;const tvAt=()=>{const R=Stage.visorRect()||{},q=$('tv').querySe
  return{transform:`translate(${cx-qx*s}px,${cy-qy*s}px) scale(${s})`,clipPath:`inset(${qy-h/s/2}px ${W-qx-w/s/2}px ${H-qy-h/s/2}px ${qx-w/s/2}px round ${h/s*.42}px)`}};
 function closeVideo(){clearTimeout(vt);const tv=$('tv'),was=!tv.hidden,m=tv.querySelector('video');if(m){m.onerror=null;m.pause();m.removeAttribute('src');m.load()}
  if(was&&!still&&tv.classList.contains('full')){const g=document.createElement('div'),at=tvAt();g.id='tvgone';document.body.append(g);g.animate([{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1},{...at,opacity:1,offset:.85},{...at,opacity:0}],{duration:360,easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>g.remove()}
+ if(clipOn){clipOn=false;tell()}
  tv.hidden=true;tv.innerHTML='';tv.className='';Sound.duck(false);Stage.clip(false);if(was&&back?.isConnected)back.focus({preventScroll:true});back=null}
 function openVideo(){const k=card(S.cur),tv=$('tv'),open=phase()!='reveal',url='https://www.youtube.com/watch?v='+k.v;closeVideo();back=document.activeElement;Stage.clip(true);
  const full=!k.a?url:k.a.includes('/')?'https://archive.org/download/'+k.a:'https://archive.org/embed/'+k.a+'?autoplay=1',title=open?MYST[k.c]:esc(k.n)+', '+k.y;
@@ -191,7 +197,7 @@ function openVideo(){const k=card(S.cur),tv=$('tv'),open=phase()!='reveal',url='
  tv.className=k.c+(HOSTED?'':' ask');tv.hidden=false;Sound.play('visor');Sound.duck(true);$('tvx').onclick=closeVideo;if(HOSTED)k.m?playFile(k,url):playYT(k,url);
  const wait=still?0:HOSTED?900:520,open2=()=>{tv.classList.add('full');$('tvx')?.focus({preventScroll:true})};
  if(!still){const at=tvAt(),end={transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)'};tv.animate([at,at],{duration:wait});tv.animate([at,end],{duration:620,delay:wait,easing:'cubic-bezier(.6,0,.15,1)',fill:'backwards'})}
- vt=setTimeout(open2,wait)}
+ vt=setTimeout(open2,wait);clipOn=true;tell()}
 // hosted: the browser's own player first, YouTube when that fails
 function playFile(k,url){const box=$('tv').querySelector('.vid'),m=document.createElement('video'),note=(t,label,fn,sub='')=>{box.querySelector('.note')?.remove();const d=document.createElement('div');d.className='note'+(label?'':' load');d.innerHTML=`${label?'':'<span class="reel">'+IC.play+'</span>'}<h2>${t}</h2>${sub?`<p>${sub}</p>`:''}`+(label?`<button class="key play hot">${cap(label,IC.play)}</button>`:'');if(label)d.querySelector('button').onclick=fn;box.append(d)};
  m.controls=m.playsInline=m.autoplay=true;m.setAttribute('playsinline','');m.preload='auto';m.title='Clip';m.src='https://archive.org/download/'+k.m;box.replaceChildren(m);note('Loading the clip');
@@ -211,7 +217,7 @@ $('stay').onclick=()=>$('leave').close();$('go').onclick=()=>{$('leave').close()
 ['leave','rules'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target==$(i))$(i).close()}));
 function lobbyView(){$('join').hidden=true;$('lobby').hidden=false;$('resume').hidden=!old;
  if(!$('teams').contains(document.activeElement)||$('teams').children.length!=S.teams.length){$('teams').innerHTML=S.teams.map((t,i)=>`<div class="tm" style="--c:${COL[i]}">${chip(i)}<input id="tm${i}" value="${esc(t.name)}" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Team ${i+1} name (${SUITNAME[i]})"><button ${S.teams.length<2?'disabled':''} aria-label="Remove ${esc(t.name)}">${IC.x}</button></div>`).join('');
- [...$('teams').children].forEach((d,i)=>{const f=d.querySelector('input');f.oninput=e=>{S.teams[i].name=e.target.value||'Team '+(i+1);conns.forEach(c=>c.open&&c.send({S}))};f.onfocus=()=>{if(/^Team \d$/.test(f.value))f.select()};f.onkeydown=e=>{if(e.key=='Enter')f.blur()};d.querySelector('button').onclick=()=>{snap();S.teams.splice(i,1);sync()}})}
+ [...$('teams').children].forEach((d,i)=>{const f=d.querySelector('input');f.oninput=e=>{S.teams[i].name=e.target.value||'Team '+(i+1);tell()};f.onfocus=()=>{if(/^Team \d$/.test(f.value))f.select()};f.onkeydown=e=>{if(e.key=='Enter')f.blur()};d.querySelector('button').onclick=()=>{snap();S.teams.splice(i,1);sync()}})}
  $('addTeam').hidden=S.teams.length>5;$('teams').className='n'+S.teams.length;keys($('target'),[5,7,10].map(n=>({html:cap(n),cl:'num'+(S.target==n?' sel':''),on:S.target==n,label:n+' cards to win',fn:()=>{snap();S.target=n;sync()}})));
  $('phones').hidden=$('codef').hidden=!HOSTED||!!peer;$('room').hidden=!peer||!$('room')._h;words($('modeNote'),HOSTED?'':'Clips open full screen from the Internet Archive. Pass one phone around the table, or play solo.');$('modeNote').hidden=HOSTED}
 $('addTeam').onclick=()=>{snap();S.teams.push({name:'Team '+(S.teams.length+1),chips:3,cards:[]});sync()};
@@ -241,7 +247,7 @@ function relayJoin(code,url,{open,data,close}){const id=Math.random().toString(3
  const say=o=>q.publish(R+'/up',JSON.stringify({id,...o}),{qos:1}),end=()=>{if(done)return;done=true;c.open=false;clearInterval(beat);q.end(true);close()},c={open:false,send:a=>say({a}),close:()=>{if(q.connected)say({bye:1});end()}};
  q.on('connect',()=>q.subscribe(R+'/down/'+id,{qos:1},e=>{if(e)return end();say({ping:1});beat=setInterval(()=>{if(Date.now()-seen>(c.open?26000:7000))end();else say({ping:1})},c.open?8000:3500)}));
  q.on('message',(t,m)=>{seen=Date.now();const d=read(m);if(!d)return;if(!c.open){c.open=true;open(c)}if(d.S)data(d)});q.on('error',end);q.on('close',end);return c}
-const seated=c=>{conns.push(c);c.send({S});cnt()},left_=c=>{conns=conns.filter(x=>x!=c);cnt()};
+const seated=c=>{conns.push(c);c.send({S,clip:clipOn});cnt()},left_=c=>{conns=conns.filter(x=>x!=c);cnt()};
 const heard=(c,a)=>{if(!a||typeof a!='object')return;if(a.t=='hi'){c.team=a.team;return}if(a.t=='name'?S.teams[a.i]:Number.isInteger(c.team))apply(a,c.team??-1)};
 async function host(code){role='host';S.room=code||Array.from({length:4},()=>'BCDFGHJKLMNPQRSTVWXZ'[Math.random()*20|0]).join('');
  try{await Promise.all([lib(window.PEER_JS||CDN+'peerjs@1.5.4/dist/peerjs.min.js'),lib(window.QR_JS||CDN+'qrcode-generator@1.4.4/qrcode.js')])}catch{role='local';return toast('Couldn’t load phone linking. Check the internet connection.')}
@@ -262,7 +268,7 @@ async function join(code){role='pad';document.documentElement.classList.add('han
  let p,busy,alt,via=null,turn=0,slow,round=0;const again=()=>{if(busy||up?.open)return;busy=setTimeout(()=>{busy=0;link()},1800)};
  const got=(c,how)=>{if(up?.open){if(up!==c)c.close();return}up=c;via=how;clearTimeout(slow);if(how=='direct'){alt?.close();alt=null}else if(p&&!p.destroyed)p.destroy();
   try{const s=sessionStorage.tt;if(me==null&&s?.startsWith(code))me=+s.slice(4)}catch{}if(me!=null)c.send({t:'hi',team:me})};
- const news=(c,d)=>{if(c!==up||!d?.S||drag)return;S=d.S;if(me!=null&&!S.teams[me])me=null;if(me==null&&S.phase!='lobby'){$('game').hidden=true;joinView()}else render()};
+ const news=(c,d)=>{if(c!==up||!d?.S)return;clipOn=!!d.clip;if(drag)return;S=d.S;if(me!=null&&!S.teams[me])me=null;if(me==null&&S.phase!='lobby'){$('game').hidden=true;joinView()}else render()};
  const lost=c=>{if(up===c){up=null;via=null;if(me==null)joinView();again()}};
  const round_=async()=>{if(up?.open||alt)return;try{await mq()}catch{return}if(up?.open||alt)return;const url=RELAYS()[turn++%RELAYS().length],c=relayJoin(code,url,{open:c=>got(c,'relay'),data:d=>news(c,d),close:()=>{if(alt===c)alt=null;up===c?lost(c):setTimeout(round_,600)}});alt=c};
  const link=()=>{if(up?.open)return;if(p&&!p.destroyed)p.destroy();const n=++round;p=new Peer(cfg());p.on('open',()=>{const c=p.connect(pid(code),{reliable:true});if(!c)return;c.on('open',()=>got(c,'direct'));c.on('data',d=>news(c,d));c.on('close',()=>lost(c))});p.on('error',()=>{if(n==round&&via!='relay')again()});
