@@ -94,7 +94,211 @@ e|2017|“Despacito”|kJQP7kiw5Fk|0
 e|2021|Perseverance lands on Mars|4czjS9h4Fpg|0
 e|2023|Miley Cyrus: “Flowers”|G7KNmW9a75Y|0
 e|2024|Rosé and Bruno Mars: “APT.”|ekr2nIex040|0
-e|2025|“Golden” from KPop Demon Hunters|yebNIHKAC4A|0`;
+e|2025|“Golden” from KPop Demon Hunters|yebNIHKAC4A|0
+f|1950|Sunset Boulevard|TVi1NlYBljU|0
+f|1951|Alice in Wonderland|KLIqErnQCuw|1
+f|1953|Roman Holiday|2vm2FdHg7Io|0
+f|1955|Rebel Without a Cause|wXRgAXU1-T4|0
+f|1956|The Ten Commandments|KBzbyIPWVT4|0
+f|1956|Forbidden Planet|_jnHydCeYcc|0
+f|1957|12 Angry Men|TEN-2uTi2c0|1
+f|1959|Sleeping Beauty|CfsyUyi_FJM|0
+f|1959|North by Northwest|ek7T9Gyl_J4|0
+f|1961|Breakfast at Tiffany’s|KlZ4fYqjGJI|0
+f|1961|One Hundred and One Dalmatians|x4Nkw59KFBw|0
+f|1962|Lawrence of Arabia|_AznzZAlwVA|0
+f|1962|To Kill a Mockingbird|KR7loA_oziY|1
+f|1963|The Great Escape|8No6XGbvr0w|0
+f|1965|The Sound of Music|ygyK0HStjwg|0
+f|1967|The Graduate|6cKafIqhEvk|0
+f|1967|The Jungle Book|kxJlYHxm9CM|0
+f|1969|Butch Cassidy and the Sundance Kid|YdJW2UxvSFQ|0
+f|1971|Willy Wonka & the Chocolate Factory|2WKPKnggJqk|0
+f|1972|The Godfather|UaVTIH8mujA|0
+f|1973|The Exorcist|BU2eYAO31Cc|0
+f|1974|Blazing Saddles|tb2fYUKJdN8|0
+f|1974|Young Frankenstein|sO8g8VmFf0M|1
+f|1977|Saturday Night Fever|72_L7ZMfJy4|0
+f|1978|Grease|THd96gHV7Tg|0
+f|1978|Halloween|NT0loXUv-ks|0
+f|1978|Superman|pUwxH4SM9Rg|0
+f|1980|The Empire Strikes Back|nccmNk8gsOc|0
+f|1980|The Shining|FZQvIJxG9Xs|0
+f|1981|Raiders of the Lost Ark|0xQSIdSRlAk|0
+f|1984|The Karate Kid|XY8amUImEu0|0
+f|1985|The Breakfast Club|pfhIcgGpWhs|0
+f|1986|Ferris Bueller’s Day Off|0ZDbKhkLxTs|0
+f|1987|The Princess Bride|KmXptjknRa8|0
+f|1988|Beetlejuice|GuyNP-XyFHs|0
+f|1989|The Little Mermaid|ZGZX5-PAwR8|0
+f|1991|Beauty and the Beast|-xjqxtt18Ys|0
+f|1992|Aladdin|QapaqcDucmg|0
+f|1994|The Lion King|lFzVJEksoDY|0
+f|1996|Independence Day|kA2WzBi2grE|0
+f|1996|Scream|i3J6ACKQ7K0|0
+f|1997|Titanic|CHekzSiZjrY|0
+f|1998|The Big Lebowski|cd-go0oBF4Y|0
+f|1999|The Matrix|tGgCqGm_6Hs|0
+f|2000|Gladiator|P5ieIbInFpg|0
+f|2001|Harry Potter and the Sorcerer’s Stone|5wUzpKCAD6k|0
+f|2004|The Incredibles|ixKqYNMqcnE|0
+f|2004|Napoleon Dynamite|ZHDi_AnqwN4|0
+f|2007|Superbad|4eaZ_48ZYog|1
+f|2008|The Dark Knight|_PZpmTj1Q8Q|0
+f|2009|Up|HWEW_qTLSEE|0
+f|2009|The Hangover|tlize92ffnY|0
+f|2011|Bridesmaids|FNppLrmdyug|0
+f|2012|The Avengers|eOrNdBpGMv8|0
+f|2014|Interstellar|zSWdZVtXT7E|0
+f|2015|Mad Max: Fury Road|hEJnMQG9ev8|0
+f|2015|Star Wars: The Force Awakens|sGbxmsDFVnE|0
+f|2016|Deadpool|ONHBaC-pfsk|0
+f|2017|Get Out|sRfnevzM9kQ|0
+f|2019|Parasite|PhPROyE0OaM|0
+f|2020|Tenet|LdOM0x0XDMo|0
+f|2020|Sonic the Hedgehog|DHR3aHwMe2g|0
+f|2021|Spider-Man: No Way Home|rt-2cxAiPJk|0
+f|2022|Everything Everywhere All at Once|wxN1T1uxQ2g|0
+f|2023|Oppenheimer|bK6ldnjE3Y0|0
+f|2024|Inside Out 2|LEjhY15eCx0|0
+f|2025|A Minecraft Movie|wJO_vIDZn-I|0
+f|2025|Sinners|bKGxHflevuk|0
+p|1950|Silly Putty|GxdfoJoWNE4|0
+p|1954|Trix cereal|DDF6VccyrNc|0
+p|1955|Crest toothpaste|UV3S4BhkhqQ|0
+p|1956|Cocoa Puffs|O2Izh2NPDzU|0
+p|1957|The Frisbee|rHudFSDKMhs|0
+p|1957|Ford Edsel|-ysGpk9ONxw|0
+p|1959|Chatty Cathy|Jf3_rQYgEc0|0
+p|1960|The Game of Life|GtTDhR4xp-s|0
+p|1961|Pampers|Y_Y-LeuEkng|0
+p|1963|Mouse Trap, the game|82oepNoBKz0|0
+p|1964|G.I. Joe|SaD8WsXbBto|0
+p|1964|Pop-Tarts|avQO3iDd8ss|0
+p|1964|Rock ’Em Sock ’Em Robots|QTFddaqusKw|0
+p|1965|Operation, the game|SGmSnoMltxA|0
+p|1965|Polaroid Swinger|Z43tyvpK8us|0
+p|1967|Lite-Brite|-ZkyIRzM9TA|0
+p|1968|Big Mac (across the US)|_56Ixx02s7o|0
+p|1971|Hamburger Helper|Hsx-ftPkAz8|0
+p|1972|Magnavox Odyssey|mRYIAYd9CDk|0
+p|1972|Polaroid SX-70|eDB9Ty3WPBc|0
+p|1973|Shrinky Dinks|a8vKHNupcns|0
+p|1974|Connect Four|oUkCPPJ1CNw|0
+p|1975|Sony Betamax|ibJC64Z8RHc|0
+p|1976|Stretch Armstrong|XTYEslLMZjE|0
+p|1977|Apple II|JLXjfhtgtfw|0
+p|1978|Speak & Spell|BLMqXiMcAZM|0
+p|1981|DeLorean|H9l1Pch1Zs0|0
+p|1981|IBM PC|1LR1Xvvch18|0
+p|1982|Commodore 64|ZekAbt2o6Ms|0
+p|1983|My Little Pony|pnJvkkUgRiw|0
+p|1984|Transformers|FIgQ8TKG9zI|0
+p|1985|Teddy Ruxpin|8EshrR-xk2E|0
+p|1985|Air Jordan|YMnG88vPt2s|0
+p|1986|Lazer Tag|uSAPrwWRO4s|0
+p|1987|The Legend of Zelda (US)|uI3rO3PbYOo|0
+p|1991|Super Nintendo (US)|eSBFw93V3Rg|0
+p|1991|Sonic the Hedgehog, the game|mK0OFsWWzu4|0
+p|1994|Donkey Kong Country|IM5rYucoQRU|0
+p|1995|Nintendo Virtual Boy|MKKK6FH1vGw|0
+p|1997|Tamagotchi (US)|YueDmq-w9X8|0
+p|1998|iMac|edDmA_OEkpw|0
+p|1998|Pokémon Red and Blue (US)|5tTc8__lXkM|0
+p|1999|Sega Dreamcast (US)|ZGEL6XWGSy0|0
+p|2000|PlayStation 2|C89jht89ln8|0
+p|2001|Windows XP|w6lYYjIFvks|0
+p|2004|Motorola Razr|N4ezpMXjUjo|0
+p|2004|World of Warcraft|vlVSJ0AvZe0|0
+p|2005|Xbox 360|GFATqCfmgDM|0
+p|2007|Amazon Kindle|FsPF1_tovQw|0
+p|2007|Halo 3|3rridXskgWg|0
+p|2009|Angry Birds|1Bk_nqUQ0fc|0
+p|2010|iPad|uK2KamZ27m4|0
+p|2011|Skyrim|JSRtYpNRoN0|0
+p|2013|Grand Theft Auto V|hvoD7ehZPcM|0
+p|2015|Apple Watch|1f-jqBkqTvk|0
+p|2016|AirPods|WpeQMg6YUH0|0
+p|2017|Nintendo Switch|OjKRJUmac9U|0
+p|2018|Red Dead Redemption 2|F63h3v9QV7w|0
+p|2019|Google Stadia|A6Wy_pWscsk|0
+p|2020|Animal Crossing: New Horizons|5LAKjL3p6Gw|0
+p|2020|Xbox Series X|0tUqIHwHDEc|0
+p|2021|Apple AirTag|dJMUYP88lrs|0
+p|2021|Windows 11|Uh9643c2P6k|0
+p|2022|Steam Deck|AlWgZhMtlWo|0
+p|2022|Stray, the cat game|Rda52S3Jah8|0
+p|2023|Baldur’s Gate 3|XuCfkgaaa08|0
+p|2024|Apple Vision Pro|2yZxhaQgWMI|0
+p|2025|Mario Kart World|3pE23YTYEZM|0
+e|1951|“I Love Lucy” premieres|mPTo7kbM3Js|0
+e|1954|The Chordettes: “Mr. Sandman”|CX45pYvxDiA|0
+e|1954|The first four-minute mile|uz3ZLpCmKCM|0
+e|1955|“The Mickey Mouse Club” premieres|WjCxmoLR11c|0
+e|1956|Johnny Cash: “I Walk the Line”|jh169rVMveA|0
+e|1957|Elvis: “Jailhouse Rock”|gj0Rz-uP4Mk|0
+e|1957|The BBC’s spaghetti harvest prank|tVo_wkxH9dU|0
+e|1958|Chuck Berry: “Johnny B. Goode”|WLMK9-Ns-TY|0
+e|1959|“The Twilight Zone” premieres|If3SXJeZzMQ|0
+e|1960|Chubby Checker: “The Twist”|im9XuJJXylw|0
+e|1961|JFK: “Ask not what your country can do”|mxa4HDgfWFs|0
+e|1962|John Glenn orbits the Earth|w_94fAJ5PBo|0
+e|1962|Marilyn sings “Happy Birthday, Mr. President”|iH3oOVKt0WI|0
+e|1965|The Rolling Stones: “Satisfaction”|ROAKlnaMuRw|0
+e|1966|“Star Trek” premieres|hdjL8WXjlGI|0
+e|1967|Aretha Franklin: “Respect”|9iayJ8u4Qew|0
+e|1969|“Scooby-Doo” premieres|Pgcadrlp6ZA|0
+e|1969|The Beatles’ rooftop concert|NCtzkaL2t_Y|0
+e|1970|The Jackson 5: “ABC”|ho7796-au8U|0
+e|1972|David Bowie: “Starman”|oOKWF3IHu0I|0
+e|1973|Secretariat wins the Belmont by 31 lengths|BxA11SJ8vPY|0
+e|1974|Nixon resigns|ZEOGJJ7UKFM|0
+e|1976|“The Muppet Show” premieres|5zaQgbACc1E|0
+e|1977|The Bee Gees: “Stayin’ Alive”|I_izvAbhExY|0
+e|1979|The Knack: “My Sharona”|bbr60I0u2Ng|0
+e|1979|Sugarhill Gang: “Rapper’s Delight”|mcCK99wHrk0|0
+e|1981|The first Space Shuttle launch|KwLlzUSOW_E|0
+e|1982|Survivor: “Eye of the Tiger”|btPJPFnesV4|0
+e|1983|Michael Jackson’s first moonwalk on TV|CauNjt2j-BM|0
+e|1984|Wham!: “Wake Me Up Before You Go-Go”|pIgZ7gMze7A|0
+e|1985|A-ha: “Take On Me” (the sketch video)|djV11Xbc914|0
+e|1986|Bon Jovi: “Livin’ on a Prayer”|lDK9QqIzhwk|0
+e|1988|Bobby McFerrin: “Don’t Worry, Be Happy”|d-diB65scQU|0
+e|1989|The Berlin Wall comes down|BpubkTiD6c4|0
+e|1990|“The Fresh Prince of Bel-Air” premieres|AVbQo3IOC_A|0
+e|1992|Whitney Houston: “I Will Always Love You”|3JWTaaS7LdU|0
+e|1993|“Got Milk?” and Aaron Burr|OLSsswr6z9Y|0
+e|1994|“Friends” premieres|s2TyVQGoCYo|0
+e|1995|Coolio: “Gangsta’s Paradise”|fPO76Jlnz6c|0
+e|1997|Hanson: “MMMBop”|NHozn0YXAeE|0
+e|1999|Budweiser: “Whassup?”|ikkg4NobV_w|0
+e|1999|Backstreet Boys: “I Want It That Way”|4fndeDfaWCg|0
+e|2000|*NSYNC: “Bye Bye Bye”|Eo-KmOd3i7s|0
+e|2002|Kelly Clarkson wins the first “American Idol”|uC21yoI8Di8|0
+e|2003|Outkast: “Hey Ya!”|PWgvGjAhvIw|0
+e|2004|Usher: “Yeah!”|GxBSyx85Kp8|0
+e|2004|Numa Numa|Cqd1Gvq-RBY|0
+e|2006|Shakira: “Hips Don’t Lie”|DUT5rEU6pqM|0
+e|2008|Beyoncé: “Single Ladies”|4m1EFMoRFvY|0
+e|2008|Obama’s election-night speech|rjW7NYt4cDU|0
+e|2011|Nyan Cat|2yJgwwDcgV8|0
+e|2011|Volkswagen’s mini Darth Vader ad|6HugFW8rLZ8|0
+e|2013|Ylvis: “The Fox (What Does the Fox Say?)”|jofNR_WkoCE|0
+e|2014|Taylor Swift: “Shake It Off”|nfWlot6h_JM|0
+e|2014|The Ice Bucket Challenge|XS6ysDFTbLU|0
+e|2015|Adele: “Hello”|YQHsXMglC9A|0
+e|2016|“Pen-Pineapple-Apple-Pen”|0E00Zuayv9Q|0
+e|2018|Childish Gambino: “This Is America”|VYOjWnS4cMY|0
+e|2019|Billie Eilish: “Bad Guy”|DyDfgMOUjCI|0
+e|2020|BTS: “Dynamite”|gdZLi9oWNZg|0
+e|2020|“Tiger King”|acTdxsoa428|0
+e|2021|Olivia Rodrigo: “Drivers License”|ZmDBbnmKpqQ|0
+e|2021|“Squid Game”|oqxAJKy0ii4|0
+e|2022|Harry Styles: “As It Was”|H5v3kku4y6Q|0
+e|2022|Wednesday’s dance|NakTu_VZxJ0|0
+e|2023|King Charles III is crowned|llYB_il1Pw0|0
+e|2024|SpaceX catches a rocket booster|XfM-EELBAVk|0
+e|2025|Lady Gaga: “Abracadabra”|vBynw9Isr28|0`;
 /* Internet Archive clip for each card, keyed by its YouTube id. Cards with no entry sit out of the Claude deck.
    "item" opens the Archive player, whose tab shows the item's title. "item/file" opens the bare video file, for items whose title gives the year away. */
 const ARC=Object.fromEntries(`5_EVHeNEIJY TheatricalTrailerForsinginInTheRain
@@ -174,9 +378,72 @@ FHtvDA0W34I youtube-dYw4meRWGd4
 kJQP7kiw5Fk LuisFonsiDespacitoFt.DaddyYankee_20180129
 4czjS9h4Fpg youtube-4czjS9h4Fpg
 G7KNmW9a75Y miley-cyrus-flowers_202302
-yebNIHKAC4A golden-official-lyric-video-kpop-demon-hunters-sony-animation_202511`.split('\n').map(l=>l.split(' ')));
+yebNIHKAC4A golden-official-lyric-video-kpop-demon-hunters-sony-animation_202511
+TVi1NlYBljU SunsetBoulevardTrailer/SunsetBoulevardTrailer.mp4
+KLIqErnQCuw AliceInWonderland1951TheatricalTrailer/Alice_In_Wonderland_1951_theatrical_trailer_512kb.mp4
+2vm2FdHg7Io RomanHolidayTrailer/RomanHolidayTrailer.mp4
+wXRgAXU1-T4 Rebel_Without_a_Cause_trailer/Rebel_Without_a_Cause_trailer.mp4
+_jnHydCeYcc forbidden-planet_202111/Forbidden%20Planet.mp4
+TEN-2uTi2c0 12AngryMen1957Trailer/12AngryMen1957trailer.mp4
+CfsyUyi_FJM videoshop-2026-07-12-20-23-21-289/Videoshop_2026-07-12_20-23-21-289.mp4
+ek7T9Gyl_J4 NorthByNorthwestTrailer/NorthByNorthwestTrailer.mp4
+x4Nkw59KFBw 101-dalmatians-1961-theatrical-trailer/Animation%20Compendia%20-%20101%20Dalmatians%20-%201961%20Theatrical%20Trailer.mp4
+KR7loA_oziY ToKillAMockingbirdTrailer/ToKillaMockingbird1962trailer.mp4
+ygyK0HStjwg TheSoundOfMusicTrailer/TheSoundOfMusicTrailer.mp4
+2WKPKnggJqk WillyWonkaTheChocolateFactoryTrailer/WillyWonkaTheChocolateFactoryTrailer.mp4
+UaVTIH8mujA the-godfather-1972-trailer/The%20Godfather%20(1972)_trailer.mp4
+BU2eYAO31Cc exorcist-1973/Exorcist%201973.ia.mp4
+sO8g8VmFf0M YoungFrankensteinTrailer/YoungFrankensteinTrailer.mp4
+THd96gHV7Tg grease_202109/Grease.ia.mp4
+NT0loXUv-ks sinema-trailer_halloween/Halloween%20(1978)%20Trailer%20(480p_30fps_H264-128kbit_AAC).mp4
+nccmNk8gsOc empire-strikes-back-trailer/0052667TrailerMov.mp4
+KmXptjknRa8 princess-bride-hd-1080p/Princess%20Bride%20HD%201080p.ia.mp4
+GuyNP-XyFHs beetlejuice-1988-35mm-trailer/Beetlejuice%201988%2035mm%20trailer.mp4
+QapaqcDucmg aladdin-1992-original-theatrical-trailer-ftd-0239/9convert.com%20-%20Aladdin%201992%20original%20theatrical%20trailer%20FTD0239_1080p.ia.mp4
+cd-go0oBF4Y officialtrailerthebiglebowskiscenescreen_202002/Official%20Trailer%20%20%20The%20Big%20Lebowski%20%20%20SceneScreen.mp4
+tGgCqGm_6Hs the-matrix-1999-720p-trailer/The%20Matrix%201999_720p_trailer.mp4
+5wUzpKCAD6k harry-potter-and-the-sorcerers-stone-2001-720p-trailer/Harry%20Potter%20and%20the%20Sorcerers%20Stone_2001_720p_trailer.mp4
+4eaZ_48ZYog superbad-trailer-35mm-scans-uhd-prores/FLAT/H.264/Superbad%20(35mm%20Flat%20Trailer%2C%20Cropped%20H264).ia.mp4
+zSWdZVtXT7E interstellar-official-trailer-4K-prores/Interstellar_OfficialTrailer_4K_51_prores.mp4
+hEJnMQG9ev8 mad-max-fury-road-official-main-trailer-hd/Mad%20Max%EF%BC%9A%20Fury%20Road%20-%20Official%20Main%20Trailer%20%5BHD%5D.mp4
+sGbxmsDFVnE starwars-forceawakens-trailer3-prores/Star_Wars-Trailer-3-ProRes1080-5.1-2.0-lpcm.mp4
+LdOM0x0XDMo tenet-final-trailer-x-264/TENET%20-%20Final%20Trailer_x264.ia.mp4
+DHR3aHwMe2g SonicTheHedgehogTheMovieTrailer/Sonic%20the%20Hedgehog%20The%20Movie%20Trailer.mp4
+rt-2cxAiPJk youtube-jWL9AwbirAc/jWL9AwbirAc.mp4
+LEjhY15eCx0 inside-out-2-official-trailer-4k/Inside%20Out%202%20Official%20Trailer%20-%204K.mp4
+wJO_vIDZn-I youtube-wJO_vIDZn-I/wJO_vIDZn-I.ia.mp4
+-ysGpk9ONxw 1957CommercialsForTheEdsel/Edsel1957Ad3.mp4
+Z43tyvpK8us polaroid-swinger-commercial-1965/Polaroid%20Swinger%20Commercial%20(1965).mp4
+3rridXskgWg sxbx-0515-h-believe-agency-no-slates/SXBX0515H_Believe_Agency_NoSlates.mp4
+uK2KamZ27m4 apple-i-pad-is-iconic/Apple%20-%20iPad%20is%20Iconic.mp4
+OjKRJUmac9U youtube-f5uik5fgIaI/First_Look_at_Nintendo_Switch-f5uik5fgIaI.mp4
+A6Wy_pWscsk google-stadia-launch-trailer/Google%20Stadia%20-%20Official%20Launch%20Trailer%20%5BA6Wy_pWscsk%5D.mp4
+dJMUYP88lrs airtag-couch/Couch.mp4
+2yZxhaQgWMI youtube-aqTIB_q40bo/aqTIB_q40bo.mp4
+3pE23YTYEZM youtube-Ue9MIv_kJMQ/Ue9MIv_kJMQ.mp4
+gj0Rz-uP4Mk elvis-presley-jailhouse-rock-stereo-uhd-4-k/Elvis%20Presley%20-%20Jailhouse%20Rock%20(STEREO)%20UHD%204K.ia.mp4
+WLMK9-Ns-TY chuck-berry-johnny-b.-goode_202406/Chuck%20Berry%20-%20Johnny%20B.%20Goode%20_%20%D0%A7%D0%B0%D0%BA%20%D0%91%D0%B5%D1%80%D1%80%D0%B8%20-%20%D0%94%D0%B6%D0%BE%D0%BD%D0%BD%D0%B8%20%D0%91%D0%B8%20%D0%93%D1%83%D0%B4.mp4
+9iayJ8u4Qew aretha-franklin-respect-1967/Aretha%20Franklin%20-%20Respect%20(1967).mp4
+Pgcadrlp6ZA turner_video_393787/393787.mp4
+bbr60I0u2Ng rage-hd-knack-my-sharona/%7BRage%20HD%7D%20Knack%20-%20My%20Sharona.mp4
+pIgZ7gMze7A youtube-pIgZ7gMze7A/pIgZ7gMze7A.mp4
+lDK9QqIzhwk bonjovilivinonaprayer1986/Bon%20Jovi%20-%20Livin'%20on%20a%20Prayer%20(1986).mp4
+d-diB65scQU bobby-mcferrin-dont-worry-be-happy_202512/BOBBY%20McFERRIN%20Dont%20Worry%20Be%20Happy.mp4
+3JWTaaS7LdU whitney-houston-i-will-always-love-you_202006/Whitney%20Houston-%20I%20Will%20Always%20Love%20You.mp4
+fPO76Jlnz6c coolio-gangstas-paradise-feat-l-v-official-music-video1/coolio-gangstas-paradise-feat-l-v-official-music-video(1).mp4
+NHozn0YXAeE hanson-mmmbop_202010/HANSON%20-%20MMMBop.mp4
+GxBSyx85Kp8 usher-yeah-official-video-ft.-lil-jon-ludacris/Usher%20-%20Yeah!%20(Official%20Video)%20ft.%20Lil%20Jon%2C%20Ludacris.mp4
+4m1EFMoRFvY beyonce-single-ladies-put-a-ring-on-it_20260430/Beyonce%20-%20Single%20Ladies%20(Put%20A%20Ring%20On%20It).mp4
+2yJgwwDcgV8 nyan-cat/Nyan%20Cat.mp4
+nfWlot6h_JM gala.fr-taylor-swift-shake-it-off/Gala.fr%20%E2%80%93%20Taylor%20Swift%20-%20Shake%20It%20Off.mp4
+YQHsXMglC9A AdeleHello_20160302_1528/Adele%20-%20Hello.mp4
+VYOjWnS4cMY childishgambinothisisamericaofficialvideo_201912/Childish%20Gambino%20-%20This%20Is%20America%20(Official%20Video).mp4
+DyDfgMOUjCI billie-eilish-bad-guy-pro-res/Billie%20Eilish%20-%20bad%20guy%20(ProRes).mp4
+gdZLi9oWNZg bts-dynamite/BTS%20_%20Dynamite.mp4
+ZmDBbnmKpqQ olivia-rodrigo-drivers-license-prores-music-video/OliviaRodrigo_DriversLicense_USUMV2002866_Final_Master_1080p_ProRes.mp4
+NakTu_VZxJ0 wednesday-1x-04-wednesday-addams-dance-scene/Wednesday%201x04%20-%20Wednesday%20Addams%20Dance%20Scene.mp4`.split('\n').map(l=>l.split(' ')));
 /* Clips that still give the year away in their address or on screen: Elvis, Windows 95. */
-const YEARLINK=new Set(['aNYWl13IWhY','lAkuJXGldrM']);
+const YEARLINK=new Set(['aNYWl13IWhY','lAkuJXGldrM','KLIqErnQCuw','TEN-2uTi2c0','x4Nkw59KFBw','KR7loA_oziY','UaVTIH8mujA','BU2eYAO31Cc','NT0loXUv-ks','GuyNP-XyFHs','QapaqcDucmg','tGgCqGm_6Hs','5wUzpKCAD6k','-ysGpk9ONxw','Z43tyvpK8us','9iayJ8u4Qew','lDK9QqIzhwk']);
 /* Video files for the plain "item" entries above. The hosted game plays the file itself in the visor, so names and years here are never shown. */
 const FILE=Object.fromEntries(`TheatricalTrailerForsinginInTheRain/SinginInTheRain-1952Trailer.mp4
 RearWindowTrailer/RearWindowTrailer.mp4
