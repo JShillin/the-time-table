@@ -224,11 +224,32 @@ $('resume').onclick=()=>{const g=old,rm=S.room;if(!g)return;old=null;S=g;S.room=
 /* ---------- phones ---------- */
 const CDN='https://cdn.jsdelivr.net/npm/',lib=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.head.append(e)});
 const cfg=()=>window.PEER_CFG||{},pid=c=>'the-time-table-'+c.toLowerCase();
+/* The direct link (PeerJS) needs a network that lets two devices talk to each other. Guest wifi, mobile data and many routers do not, so there is a way round:
+   small messages through a public MQTT relay. The table listens on every relay; a phone tries one after another. Team names and the state of the game are all that passes. */
+const RELAYS=()=>window.RELAYS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],road=c=>'the-time-table/1/'+c.toLowerCase();
+const mq=()=>window.mqtt?Promise.resolve():lib(window.MQTT_JS||CDN+'mqtt@5.10.1/dist/mqtt.min.js');
+const read=m=>{try{return JSON.parse(m.toString())}catch{return null}};
+function relayHost(code,ready){mq().then(()=>RELAYS().forEach(url=>{const q=mqtt.connect(url,{reconnectPeriod:4000,connectTimeout:8000}),R=road(code),pads=new Map();
+ q.on('connect',()=>q.subscribe(R+'/up',{qos:1},e=>e||ready()));q.on('error',()=>{});
+ const drop=c=>{c.open=false;pads.delete(c.id);left_(c)};
+ q.on('message',(t,m)=>{const d=read(m);if(!d||typeof d.id!='string'||!/^[a-z0-9]{6,20}$/.test(d.id))return;let c=pads.get(d.id);
+  if(d.bye){c&&drop(c);return}
+  if(!c){if(pads.size>23)return;c={id:d.id,open:true,send:o=>q.publish(R+'/down/'+d.id,JSON.stringify(o),{qos:1})};pads.set(d.id,c);seated(c)}
+  c.seen=Date.now();if(d.ping)c.send({pong:1});if(d.a)heard(c,d.a)});
+ setInterval(()=>pads.forEach(c=>Date.now()-c.seen>30000&&drop(c)),5000)}),()=>{})}
+function relayJoin(code,url,{open,data,close}){const id=Math.random().toString(36).slice(2,12).padEnd(8,'0'),R=road(code),q=mqtt.connect(url,{reconnectPeriod:0,connectTimeout:6000});let seen=Date.now(),done=false,beat;
+ const say=o=>q.publish(R+'/up',JSON.stringify({id,...o}),{qos:1}),end=()=>{if(done)return;done=true;c.open=false;clearInterval(beat);q.end(true);close()},c={open:false,send:a=>say({a}),close:()=>{if(q.connected)say({bye:1});end()}};
+ q.on('connect',()=>q.subscribe(R+'/down/'+id,{qos:1},e=>{if(e)return end();say({ping:1});beat=setInterval(()=>{if(Date.now()-seen>(c.open?26000:7000))end();else say({ping:1})},c.open?8000:3500)}));
+ q.on('message',(t,m)=>{seen=Date.now();const d=read(m);if(!d)return;if(!c.open){c.open=true;open(c)}if(d.S)data(d)});q.on('error',end);q.on('close',end);return c}
+const seated=c=>{conns.push(c);c.send({S});cnt()},left_=c=>{conns=conns.filter(x=>x!=c);cnt()};
+const heard=(c,a)=>{if(!a||typeof a!='object')return;if(a.t=='hi'){c.team=a.team;return}if(a.t=='name'?S.teams[a.i]:Number.isInteger(c.team))apply(a,c.team??-1)};
 async function host(code){role='host';S.room=code||Array.from({length:4},()=>'BCDFGHJKLMNPQRSTVWXZ'[Math.random()*20|0]).join('');
  try{await Promise.all([lib(window.PEER_JS||CDN+'peerjs@1.5.4/dist/peerjs.min.js'),lib(window.QR_JS||CDN+'qrcode-generator@1.4.4/qrcode.js')])}catch{role='local';return toast('Couldn’t load phone linking. Check the internet connection.')}
+ const shown_=()=>{const u=location.href.split('#')[0]+'#'+S.room,q=qrcode(0,'M');q.addData(u);q.make();$('room').hidden=false;paint($('room'),`<div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><div class="tx"><p>Scan to join, or open this page and use code</p><b>${S.room}</b><span id="pc">No phones yet</span></div>`);cnt();render()};
+ relayHost(S.room,()=>{if(!$('room')._h)shown_()});
  const go=()=>{peer=new Peer(pid(S.room),cfg());
-  peer.on('open',()=>{const u=location.href.split('#')[0]+'#'+S.room,q=qrcode(0,'M');q.addData(u);q.make();$('room').hidden=false;paint($('room'),`<div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><div class="tx"><p>Scan to join, or open this page and use code</p><b>${S.room}</b><span id="pc">No phones yet</span></div>`);cnt();render()});
-  peer.on('connection',c=>{c.on('open',()=>{conns.push(c);c.send({S});cnt()});c.on('data',a=>{if(!a||typeof a!='object')return;if(a.t=='hi'){c.team=a.team;return}if(a.t=='name'?S.teams[a.i]:Number.isInteger(c.team))apply(a,c.team??-1)});c.on('close',()=>{conns=conns.filter(x=>x!=c);cnt()})});
+  peer.on('open',shown_);
+  peer.on('connection',c=>{c.on('open',()=>seated(c));c.on('data',a=>heard(c,a));c.on('close',()=>left_(c))});
   peer.on('disconnected',()=>setTimeout(()=>peer&&!peer.destroyed&&peer.reconnect(),1500));
   peer.on('error',e=>{if(e.type=='unavailable-id'){peer.destroy();setTimeout(go,2500)}else if(e.type!='peer-unavailable')toast('Phone link trouble: '+e.type)})};go()}
 const cnt=()=>{if($('pc'))$('pc').textContent=conns.length?conns.length+(conns.length==1?' phone':' phones')+' connected':'No phones yet'};
@@ -237,8 +258,15 @@ function joinView(){$('lobby').hidden=true;$('game').hidden=true;const j=$('join
  if(me!=null&&S.teams[me]){if(j.contains(document.activeElement)&&document.activeElement.id=='jn')return;j.className='in';j.innerHTML=`<div class="big">${chip(me)}</div><h1>You’re in</h1><p>Name your team, then keep an eye on the big screen.</p><input id="jn" maxlength="18" autocomplete="off" spellcheck="false" aria-label="Team name" value="${esc(S.teams[me].name)}"><button class="key" id="sw">${cap('Switch teams')}</button>`;$('jn').onchange=e=>act({t:'name',i:me,v:e.target.value});$('jn').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};$('sw').onclick=()=>{me=null;joinView()};return}
  j.className='pick';j.innerHTML=`<h1>Pick your team</h1><p>${up?.open?'Several phones can share one team.':'Finding the table…'}</p>`+(up?.open?`<div class="slabs">${S.teams.map((t,i)=>`<button class="slab" style="--c:${COL[i]}">${chip(i)}<b>${esc(t.name)}</b></button>`).join('')}</div>`:'<div class="seek" aria-hidden="true"><i></i></div>');snug(j,'.slab b',.7);j.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{me=i;try{sessionStorage.tt=S.room+i}catch{}up.send({t:'hi',team:i});snap();render()})}
 async function join(code){role='pad';document.documentElement.classList.add('handset');S.room=code;joinView();try{await lib(window.PEER_JS||CDN+'peerjs@1.5.4/dist/peerjs.min.js')}catch{$('join').innerHTML='<h1>No connection</h1><p>Check the internet, then reload this page.</p>';return}
- let p,busy;const again=()=>{if(busy)return;busy=setTimeout(()=>{busy=0;link()},1800)};
- const link=()=>{if(p&&!p.destroyed)p.destroy();p=new Peer(cfg());p.on('open',()=>{const c=p.connect(pid(code),{reliable:true});c.on('open',()=>{up=c;try{const s=sessionStorage.tt;if(me==null&&s?.startsWith(code))me=+s.slice(4)}catch{}if(me!=null)c.send({t:'hi',team:me})});c.on('data',d=>{if(d?.S&&!drag){S=d.S;if(me!=null&&!S.teams[me])me=null;if(me==null&&S.phase!='lobby'){$('game').hidden=true;joinView()}else render()}});c.on('close',()=>{up=null;again()})});p.on('error',again)};link();
+ // the direct link first; if it has not opened in four seconds, a relay as well, and whichever opens first is kept
+ let p,busy,alt,via=null,turn=0,slow,round=0;const again=()=>{if(busy||up?.open)return;busy=setTimeout(()=>{busy=0;link()},1800)};
+ const got=(c,how)=>{if(up?.open){if(up!==c)c.close();return}up=c;via=how;clearTimeout(slow);if(how=='direct'){alt?.close();alt=null}else if(p&&!p.destroyed)p.destroy();
+  try{const s=sessionStorage.tt;if(me==null&&s?.startsWith(code))me=+s.slice(4)}catch{}if(me!=null)c.send({t:'hi',team:me})};
+ const news=(c,d)=>{if(c!==up||!d?.S||drag)return;S=d.S;if(me!=null&&!S.teams[me])me=null;if(me==null&&S.phase!='lobby'){$('game').hidden=true;joinView()}else render()};
+ const lost=c=>{if(up===c){up=null;via=null;if(me==null)joinView();again()}};
+ const round_=async()=>{if(up?.open||alt)return;try{await mq()}catch{return}if(up?.open||alt)return;const url=RELAYS()[turn++%RELAYS().length],c=relayJoin(code,url,{open:c=>got(c,'relay'),data:d=>news(c,d),close:()=>{if(alt===c)alt=null;up===c?lost(c):setTimeout(round_,600)}});alt=c};
+ const link=()=>{if(up?.open)return;if(p&&!p.destroyed)p.destroy();const n=++round;p=new Peer(cfg());p.on('open',()=>{const c=p.connect(pid(code),{reliable:true});if(!c)return;c.on('open',()=>got(c,'direct'));c.on('data',d=>news(c,d));c.on('close',()=>lost(c))});p.on('error',()=>{if(n==round&&via!='relay')again()});
+  clearTimeout(slow);slow=setTimeout(()=>{round_();slow=setTimeout(()=>{const e=$('join').querySelector('p');if(!up?.open&&e&&me==null)e.textContent='Still looking. Check that the big screen is on and shows the code '+code+'.'},11000)},turn?0:4000)};link();
  addEventListener('visibilitychange',()=>{if(!document.hidden&&!up?.open)again()})}
 const code=location.hash.slice(1).toUpperCase();
 const soon=window.requestIdleCallback||(f=>setTimeout(f,900));addEventListener('load',()=>setTimeout(()=>soon(()=>['emblem-film','emblem-product','emblem-pop','emblem-house',...Object.keys(CATS).map(c=>'card-'+PIC[c]+(flat()?'-tall':''))].forEach(n=>{new Image().src='art/'+(/^emblem/.test(n)&&document.documentElement.classList.contains('lite')?'s/':'')+n+'.webp'})),1200));
